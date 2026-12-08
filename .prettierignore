@@ -1,0 +1,9 @@
+.venv/
+output/
+tmp/
+.agents/
+.claude/
+.codex/
+.qwen/
+*.md
+model-compose.yml

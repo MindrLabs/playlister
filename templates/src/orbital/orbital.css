@@ -1,0 +1,130 @@
+#screen {
+  --track-primary: var(--primary);
+  --track-secondary: var(--secondary);
+  --track-accent: var(--accent);
+  --track-text: var(--text);
+
+  --ground: var(--track-primary);
+  --fog: var(--track-primary);
+  --night: var(--track-secondary);
+  --on-night: var(--track-text);
+  --ink: var(--track-text);
+  --ink-muted: color-mix(in srgb, var(--track-text) 65%, var(--track-primary));
+  --line: color-mix(in srgb, var(--track-text) 20%, transparent);
+  --line-strong: var(--track-text);
+  --inverse: var(--track-accent);
+  --glass: color-mix(in srgb, var(--track-secondary) 12%, transparent);
+
+  --space-3: 12px;
+  --space-4: 24px;
+  --space-margin: 40px;
+  --radius-section: 12px;
+  --radius-pill: 999px;
+  --blur-glass: 10px;
+  --stroke-hair: 1px;
+  --font-sans: 'Instrument Sans', 'NanumSquare Neo', system-ui, sans-serif;
+  --text-display-l: 500 62px/0.95 var(--font-sans);
+  --text-micro: 400 12px/1.2 var(--font-sans);
+
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  word-break: keep-all;
+}
+
+#atom {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+}
+
+#header {
+  position: absolute;
+  left: var(--space-margin);
+  right: var(--space-margin);
+  top: var(--space-margin);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+#title {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  font: var(--text-display-l);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#artist {
+  flex: 0 0 auto;
+  max-width: 40%;
+  padding: var(--space-3) var(--space-4);
+  border: var(--stroke-hair) solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  backdrop-filter: blur(var(--blur-glass));
+  font: var(--text-micro);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#screen[data-ratio='3:4'] #header,
+#screen[data-ratio='9:16'] #header {
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+#screen[data-ratio='3:4'] #title,
+#screen[data-ratio='9:16'] #title {
+  max-width: 100%;
+}
+
+#screen[data-ratio='3:4'] #artist,
+#screen[data-ratio='9:16'] #artist {
+  max-width: 100%;
+}
+
+#progress {
+  position: absolute;
+  left: var(--space-margin);
+  right: var(--space-margin);
+  bottom: var(--space-margin);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font: var(--text-micro);
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+#track {
+  position: relative;
+  flex: 1 1 auto;
+  height: var(--stroke-hair);
+  background: var(--line);
+}
+
+#elapsed {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: var(--stroke-hair);
+  background: var(--ink);
+}
+
+#probe {
+  display: none;
+}

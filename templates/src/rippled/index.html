@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Rippled</title>
+    <link rel="stylesheet" href="../base.css" />
+    <link rel="stylesheet" href="../fonts/noto-sans-kr.css" />
+    <link rel="stylesheet" href="../fonts/roboto-condensed.css" />
+    <link rel="stylesheet" href="./rippled.css" />
+  </head>
+  <body>
+    <div id="screen">
+      <svg id="lattice" aria-hidden="true"><path id="lattice-path"></path></svg>
+      <canvas id="tiles"></canvas>
+      <div id="header">
+        <div id="info">
+          <span id="title"></span>
+          <span id="artist"></span>
+        </div>
+        <div id="progress">
+          <span id="elapsed-time"></span>
+          <div id="track"><div id="elapsed"></div></div>
+          <span id="total-time"></span>
+        </div>
+      </div>
+      <span id="probe"></span>
+    </div>
+    <script type="module" src="./rippled.ts"></script>
+  </body>
+</html>

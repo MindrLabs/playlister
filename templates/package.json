@@ -1,0 +1,17 @@
+{
+  "name": "@playlister/templates",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    "./shared/*": "./src/shared/*",
+    "./common": "./src/common.ts",
+    "./vite": "./plugins/templates.ts"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "test": "vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.node.json"
+  }
+}

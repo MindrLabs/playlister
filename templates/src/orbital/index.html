@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Orbital</title>
+    <link rel="stylesheet" href="../base.css" />
+    <link rel="stylesheet" href="../fonts/instrument-sans.css" />
+    <link rel="stylesheet" href="../fonts/nanumsquare-neo.css" />
+    <link rel="stylesheet" href="./orbital.css" />
+  </head>
+  <body>
+    <div id="screen">
+      <canvas id="atom"></canvas>
+      <div id="header">
+        <h1 id="title"></h1>
+        <span id="artist"></span>
+      </div>
+      <div id="progress">
+        <span id="elapsed-time"></span>
+        <div id="track"><div id="elapsed"></div></div>
+        <span id="total-time"></span>
+      </div>
+      <span id="probe"></span>
+    </div>
+    <script type="module" src="./orbital.ts"></script>
+  </body>
+</html>

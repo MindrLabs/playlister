@@ -1,0 +1,117 @@
+#screen {
+  --track-primary: var(--primary);
+  --track-secondary: var(--secondary);
+  --track-accent: var(--accent);
+  --track-text: var(--text);
+
+  --ground: var(--track-primary);
+  --ink: var(--track-text);
+  --brand: var(--track-accent);
+  --brand-soft: var(--track-secondary);
+  --line: color-mix(in srgb, var(--track-text) 12%, var(--track-primary));
+
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-16: 64px;
+  --stroke-hair: 1px;
+  --stroke-bold: 2px;
+  --font-sans: 'Noto Sans KR', 'Pretendard Variable', system-ui, sans-serif;
+  --font-label: 'Roboto Condensed', 'Arial Narrow', sans-serif;
+  --text-headline: 700 32px/1.4 var(--font-sans);
+  --text-label: 700 16px/1.2 var(--font-label);
+
+  display: block;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  word-break: keep-all;
+}
+
+#lattice {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+#lattice-path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: var(--stroke-hair);
+}
+
+#tiles {
+  position: absolute;
+  display: block;
+}
+
+#header {
+  position: absolute;
+  left: var(--space-16);
+  right: var(--space-16);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-6);
+}
+
+#screen:not([data-ratio='16:9']) #header {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+#info {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-6);
+  min-width: 0;
+  max-width: 100%;
+}
+
+#title,
+#artist {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#title {
+  font: var(--text-headline);
+  letter-spacing: -0.02em;
+}
+
+#artist {
+  font: var(--text-label);
+  text-transform: uppercase;
+}
+
+#progress {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-4);
+  font: var(--text-label);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+#track {
+  position: relative;
+  width: 280px;
+  height: var(--stroke-bold);
+  background: var(--line);
+}
+
+#elapsed {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  background: var(--ink);
+}
+
+#probe {
+  display: none;
+}

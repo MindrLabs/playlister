@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Dappled</title>
+    <link rel="stylesheet" href="../base.css" />
+    <link rel="stylesheet" href="../fonts/inter.css" />
+    <link rel="stylesheet" href="../fonts/noto-sans-kr.css" />
+    <link rel="stylesheet" href="./dappled.css" />
+  </head>
+  <body>
+    <div id="screen">
+      <div id="layout">
+        <div id="heading">
+          <div id="cover"><img id="cover-image" alt="" /></div>
+          <div id="caption">
+            <h1 id="title"></h1>
+            <p id="artist"></p>
+          </div>
+        </div>
+        <div id="meter">
+          <canvas id="dots"></canvas>
+          <div id="progress">
+            <span id="elapsed-time"></span>
+            <div id="track"><div id="elapsed"></div></div>
+            <span id="total-time"></span>
+          </div>
+        </div>
+      </div>
+      <span id="probe"></span>
+    </div>
+    <script type="module" src="./dappled.ts"></script>
+  </body>
+</html>

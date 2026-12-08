@@ -1,0 +1,175 @@
+#screen {
+  --track-primary: var(--primary);
+  --track-secondary: var(--secondary);
+  --track-accent: var(--accent);
+  --track-text: var(--text);
+
+  --signal: var(--track-primary);
+  --on-signal: var(--track-text);
+  --signal-ink: var(--track-accent);
+  --muted: color-mix(in srgb, var(--track-text) 62%, var(--track-secondary));
+  --line-soft: color-mix(in srgb, var(--track-text) 18%, var(--track-secondary));
+
+  --space-5: 20px;
+  --space-10: 40px;
+  --space-16: 64px;
+  --font-sans: 'SUIT Variable', 'SUIT', 'Pretendard Variable', 'Pretendard', system-ui, sans-serif;
+  --text-display: 400 120px/0.88 var(--font-sans);
+  --text-lead: 400 22px/1.15 var(--font-sans);
+  --text-ui: 400 14px/1 var(--font-sans);
+
+  display: block;
+  background: var(--signal);
+  color: var(--on-signal);
+  font-family: var(--font-sans);
+  word-break: keep-all;
+}
+
+#layout {
+  position: absolute;
+  inset: var(--space-16);
+}
+
+#info {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--info-width);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+#title {
+  margin: 0;
+  font: var(--text-display);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+#meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+#artist {
+  font: var(--text-lead);
+  overflow-wrap: anywhere;
+}
+
+#progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: -1px;
+  padding-top: 1px;
+  font: var(--text-ui);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+#track {
+  position: relative;
+  height: 1px;
+  background: var(--line-soft);
+}
+
+#elapsed {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 0;
+  height: 3px;
+  background: var(--signal-ink);
+}
+
+#times {
+  display: flex;
+  justify-content: space-between;
+}
+
+#elapsed-time {
+  color: var(--signal-ink);
+}
+
+#total-time {
+  color: var(--muted);
+}
+
+#divider {
+  position: absolute;
+  left: calc(var(--divider-x) - var(--space-16));
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line-soft);
+}
+
+#waves {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: var(--wave-width);
+  height: var(--wave-height);
+}
+
+.lane-label {
+  position: absolute;
+  right: 0;
+  font: var(--text-ui);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+#high-label {
+  top: 0;
+}
+
+#mid-label {
+  top: calc(134px * var(--lane-scale));
+}
+
+#low-label {
+  top: calc(304px * var(--lane-scale));
+}
+
+#wave-canvas {
+  position: absolute;
+  left: calc(-1 * var(--canvas-padding));
+  top: calc(-1 * var(--canvas-padding));
+  display: block;
+  width: calc(var(--wave-width) + 2 * var(--canvas-padding));
+  height: calc(var(--wave-height) + 2 * var(--canvas-padding));
+}
+
+#screen[data-layout='stack'] #layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+#screen[data-layout='stack'] #info {
+  position: static;
+  flex: 1 1 auto;
+  width: auto;
+  min-height: 0;
+}
+
+#screen[data-layout='stack'] #divider {
+  position: static;
+  flex: none;
+  width: auto;
+  height: 1px;
+}
+
+#screen[data-layout='stack'] #waves {
+  position: relative;
+  flex: none;
+}
+
+#probe {
+  display: none;
+}

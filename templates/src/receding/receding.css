@@ -1,0 +1,40 @@
+#screen {
+  --track-primary: var(--primary);
+  --track-secondary: var(--secondary);
+  --track-text: var(--text);
+
+  --ground: var(--track-primary);
+  --ink: var(--track-text);
+  --muted: color-mix(in srgb, var(--track-text) 62%, var(--track-primary));
+  --faint: color-mix(in srgb, var(--track-text) 30%, var(--track-primary));
+  --ghost: color-mix(in srgb, var(--track-text) 15%, var(--track-primary));
+  --label: var(--track-secondary);
+  --line: var(--track-text);
+
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-6: 24px;
+  --space-8: 48px;
+  --space-12: 96px;
+  --stroke-hair: 0.5px;
+  --stroke-rule: 1px;
+  --font-sans: 'Pretendard Variable', 'Pretendard', system-ui, sans-serif;
+  --text-wordmark: 400 34px/1 var(--font-sans);
+  --text-title: 400 19px/1.1 var(--font-sans);
+  --text-ui: 400 13px/1.45 var(--font-sans);
+
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+#tunnel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+}
+
+#probe {
+  display: none;
+}

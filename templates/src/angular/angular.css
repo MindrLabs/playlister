@@ -1,0 +1,92 @@
+#screen {
+  --track-primary: var(--primary);
+  --track-secondary: var(--secondary);
+  --track-accent: var(--accent);
+  --track-text: var(--text);
+
+  --frame: var(--track-secondary);
+  --ground: var(--track-primary);
+  --ink: var(--track-text);
+  --guide: color-mix(in srgb, var(--track-text) 40%, transparent);
+  --needle: var(--track-accent);
+
+  --space-frame: 10px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-20: 80px;
+  --radius-frame: 15px;
+  --stroke-guide: 0.75px;
+  --stroke-line: 1px;
+  --font-sans: 'Pretendard Variable', 'Pretendard', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --text-headline: 400 68px/1.03 var(--font-sans);
+  --text-mono: 400 12.5px/1.2 var(--font-mono);
+
+  padding: var(--space-frame);
+  background: var(--frame);
+  font-family: var(--font-sans);
+  word-break: keep-all;
+}
+
+#panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-frame);
+  background: var(--ground);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+#face {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+#face path {
+  fill: none;
+  stroke: var(--guide);
+  stroke-width: var(--stroke-guide);
+}
+
+#title {
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-4);
+  right: var(--space-20);
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font: var(--text-headline);
+  letter-spacing: -0.03em;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+#artist,
+#total {
+  position: absolute;
+  bottom: var(--space-4);
+  font: var(--text-mono);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+#artist {
+  left: var(--space-4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+
+#total {
+  right: var(--space-4);
+  font-variant-numeric: tabular-nums;
+}
+
+#dial {
+  position: absolute;
+  display: block;
+}

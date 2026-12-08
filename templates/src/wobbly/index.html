@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Wobbly</title>
+    <link rel="stylesheet" href="../base.css" />
+    <link rel="stylesheet" href="../fonts/montserrat.css" />
+    <link rel="stylesheet" href="../fonts/pretendard.css" />
+    <link rel="stylesheet" href="./wobbly.css" />
+  </head>
+  <body>
+    <div id="screen">
+      <div id="header">
+        <div id="cover"><img id="cover-image" alt="" /></div>
+        <p id="artist"></p>
+      </div>
+      <div id="footer">
+        <h1 id="title"></h1>
+        <div id="progress">
+          <span id="elapsed-time"></span>
+          <div id="track"><div id="elapsed"></div></div>
+          <span id="total-time"></span>
+        </div>
+      </div>
+      <canvas id="wireframe"></canvas>
+      <span id="probe"></span>
+    </div>
+    <script type="module" src="./wobbly.ts"></script>
+  </body>
+</html>
