@@ -34,22 +34,10 @@ Install the packages:
 uv sync
 ```
 
-Activate the virtual environment:
-
-```bash
-source .venv/bin/activate
-```
-
-Activate it on Windows PowerShell:
-
-```powershell
-.venv/Scripts/Activate.ps1
-```
-
 Run it:
 
 ```bash
-model-compose up
+uv run model-compose up
 ```
 
 The editor opens at <http://localhost:8080>, the API listens on <http://localhost:8080/api> and the hot-reloading editor dev server runs at <http://localhost:5173>. The first run also installs the npm packages and Chromium for frame composition, so it is slow.
@@ -86,7 +74,7 @@ curl -X POST http://localhost:8080/api/workflows/runs \
 
 | Variable | Description | Default |
 | :---: | --- | :---: |
-| `PYTHON` | The Python that runs frame composition and reads link details. On Windows `python` resolves to the base install even inside an active virtual environment, so put `PYTHON=./.venv/Scripts/python.exe` in `.env`. | `python` |
+| `PYTHON` | The Python that runs frame composition and reads link details. On Windows `python` resolves to the base install even when started with `uv run`, so put `PYTHON=./.venv/Scripts/python.exe` in `.env`. | `python` |
 | `RENDER_BATCH_SIZE` | How many tracks render at once. Raise it and RAM runs out before CPU does. | `2` |
 | `COMPOSE_TIMEOUT` | How long one track may spend in frame composition. Raise it when long tracks get stopped. | `2h` |
 | `COMPOSE_CANVAS_WORKERS` | How many browser pages draw the canvas during frame composition. | `2` |

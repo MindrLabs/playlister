@@ -34,22 +34,10 @@ cd playlister
 uv sync
 ```
 
-激活虚拟环境：
-
-```bash
-source .venv/bin/activate
-```
-
-在 Windows PowerShell 中激活：
-
-```powershell
-.venv/Scripts/Activate.ps1
-```
-
 运行：
 
 ```bash
-model-compose up
+uv run model-compose up
 ```
 
 编辑器地址为 <http://localhost:8080>，API 地址为 <http://localhost:8080/api>，热重载的编辑器开发服务器地址为 <http://localhost:5173>。第一次运行还会安装 npm 依赖包和帧合成用的 Chromium，所以比较慢。
@@ -86,7 +74,7 @@ curl -X POST http://localhost:8080/api/workflows/runs \
 
 | 变量 | 说明 | 默认值 |
 | :---: | --- | :---: |
-| `PYTHON` | 运行帧合成和读取链接信息的 Python。在 Windows 上即使激活了虚拟环境，`python` 也会指向系统安装的版本，所以要在 `.env` 里写上 `PYTHON=./.venv/Scripts/python.exe`。 | `python` |
+| `PYTHON` | 运行帧合成和读取链接信息的 Python。在 Windows 上即使通过 `uv run` 运行，`python` 也会指向系统安装的版本，所以要在 `.env` 里写上 `PYTHON=./.venv/Scripts/python.exe`。 | `python` |
 | `RENDER_BATCH_SIZE` | 同时渲染的曲目数。调高后先耗尽的是内存而不是 CPU。 | `2` |
 | `COMPOSE_TIMEOUT` | 单首曲目在帧合成上最多能花的时间。长曲目被终止时调大。 | `2h` |
 | `COMPOSE_CANVAS_WORKERS` | 帧合成时绘制画布的浏览器页面数。 | `2` |

@@ -34,22 +34,10 @@ cd playlister
 uv sync
 ```
 
-가상 환경 활성화:
-
-```bash
-source .venv/bin/activate
-```
-
-Windows PowerShell에서 활성화:
-
-```powershell
-.venv/Scripts/Activate.ps1
-```
-
 실행:
 
 ```bash
-model-compose up
+uv run model-compose up
 ```
 
 에디터 주소는 <http://localhost:8080>, API 주소는 <http://localhost:8080/api>, 핫 리로드되는 에디터 개발 서버 주소는 <http://localhost:5173>입니다. 첫 실행은 npm 패키지와 프레임 합성용 Chromium 설치까지 진행해 느린 편입니다.
@@ -86,7 +74,7 @@ curl -X POST http://localhost:8080/api/workflows/runs \
 
 | 변수 | 설명 | 기본값 |
 | :---: | --- | :---: |
-| `PYTHON` | 프레임 합성과 링크 정보 읽기를 실행할 Python입니다. Windows에서는 가상 환경을 활성화해도 `python`이 기본 설치본으로 잡히므로 `.env`에 `PYTHON=./.venv/Scripts/python.exe`를 적습니다. | `python` |
+| `PYTHON` | 프레임 합성과 링크 정보 읽기를 실행할 Python입니다. Windows에서는 `uv run`으로 실행해도 `python`이 기본 설치본으로 잡히므로 `.env`에 `PYTHON=./.venv/Scripts/python.exe`를 적습니다. | `python` |
 | `RENDER_BATCH_SIZE` | 동시에 렌더할 트랙 수입니다. 늘리면 CPU보다 RAM이 먼저 부족해집니다. | `2` |
 | `COMPOSE_TIMEOUT` | 트랙 하나가 프레임 합성에 쓸 수 있는 시간입니다. 긴 트랙이 중단되면 늘립니다. | `2h` |
 | `COMPOSE_CANVAS_WORKERS` | 프레임 합성에서 캔버스를 그리는 브라우저 페이지 수입니다. | `2` |
