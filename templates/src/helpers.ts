@@ -80,20 +80,6 @@ export async function loadCover(image: HTMLImageElement, source?: string | null)
   return true
 }
 
-export function shrinkFont(
-  element: HTMLElement,
-  minimumSize: number,
-  step: number,
-  overflows: () => boolean,
-): void {
-  let size = parseFloat(getComputedStyle(element).fontSize)
-
-  while (size > minimumSize && overflows()) {
-    size -= step
-    element.style.fontSize = `${size}px`
-  }
-}
-
 export function smoothstep(value: number): number {
   return value * value * (3 - 2 * value)
 }

@@ -84,9 +84,7 @@
   max-width: 100%;
   font: var(--text-title);
   letter-spacing: -0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 #artist {

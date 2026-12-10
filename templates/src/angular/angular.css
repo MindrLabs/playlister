@@ -51,13 +51,10 @@
   left: var(--space-4);
   top: var(--space-4);
   right: var(--space-20);
-  display: -webkit-box;
   margin: 0;
-  overflow: hidden;
   font: var(--text-headline);
   letter-spacing: -0.03em;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
 }
 
 #artist,
@@ -66,18 +63,17 @@
   bottom: var(--space-4);
   font: var(--text-mono);
   letter-spacing: 0.02em;
-  white-space: nowrap;
 }
 
 #artist {
   left: var(--space-4);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   text-transform: uppercase;
 }
 
 #total {
   right: var(--space-4);
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 

@@ -9,7 +9,6 @@ import {
   readColors,
   readLength,
   readOnStyleChange,
-  shrinkFont,
 } from '../helpers.ts'
 
 interface Rectangle {
@@ -60,10 +59,6 @@ const BOARD_SPHERE_BOTTOM = 80
 const BOARD_SPHERE_RADIUS = 380
 const STACK_SPHERE_REACH = 1.25
 const STACK_SPHERE_WIDTH_SHARE = 0.55
-const STACK_TITLE_SHARE = 0.16
-
-const TITLE_MINIMUM_SIZE = 16
-const TITLE_STEP = 2
 
 const RING_COUNT = 14
 const RING_SEGMENTS = 72
@@ -113,12 +108,6 @@ function applyColumns(screenElement: HTMLElement, screen: Screen, spacing: Spaci
     '--artist-width',
     `${stacked ? contentWidth - spacing.cover - spacing.gap : boardColumn}px`,
   )
-}
-
-function titleMaximumHeight(screen: Screen, progress: HTMLElement, spacing: Spacing): number {
-  if (isStacked(screen)) return screen.height * STACK_TITLE_SHARE
-
-  return screen.height - 2 * spacing.inset - spacing.cover - 2 * spacing.gap - progress.offsetHeight
 }
 
 function layoutFor(
@@ -237,8 +226,6 @@ async function main(): Promise<void> {
 
   const screenElement = byId('screen')
   const probe = byId('probe')
-  const titleElement = byId('title')
-  const progress = byId('progress')
   const canvas = byId<HTMLCanvasElement>('wireframe')
   const canvasContext = context2d(canvas)
 
@@ -252,15 +239,6 @@ async function main(): Promise<void> {
 
   await loadCover(byId<HTMLImageElement>('cover-image'), context.properties.cover)
   await document.fonts.ready
-
-  const titleLimit = titleMaximumHeight(screen, progress, spacing)
-
-  shrinkFont(
-    titleElement,
-    TITLE_MINIMUM_SIZE,
-    TITLE_STEP,
-    () => titleElement.offsetHeight > titleLimit,
-  )
 
   const layout = layoutFor(screen, byId('header'), byId('footer'), spacing)
   const sphere: Sphere = {

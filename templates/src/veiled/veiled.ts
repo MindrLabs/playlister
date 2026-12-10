@@ -1,14 +1,6 @@
 import { STYLE_BAND_COUNTS } from '../shared/constants.ts'
 import { Renderer, type Screen } from '../common.ts'
-import {
-  byId,
-  clamp,
-  context2d,
-  readColors,
-  readLength,
-  readOnStyleChange,
-  shrinkFont,
-} from '../helpers.ts'
+import { byId, clamp, context2d, readColors, readLength, readOnStyleChange } from '../helpers.ts'
 
 type LayoutMode = 'row' | 'stack'
 
@@ -55,9 +47,6 @@ const BOARD_WAVE_WIDTH = 644
 const BOARD_WAVE_HEIGHT = 528
 const STACK_WAVE_SHARE = 0.5
 
-const TITLE_MINIMUM_SIZE = 24
-const TITLE_STEP = 2
-
 function layoutFor(screen: Screen, inset: number): Layout {
   const contentWidth = screen.width - 2 * inset
   const contentHeight = screen.height - 2 * inset
@@ -100,17 +89,6 @@ function applyLayout(screenElement: HTMLElement, layout: Layout): void {
   screenElement.style.setProperty('--wave-height', `${layout.waveHeight}px`)
   screenElement.style.setProperty('--lane-scale', `${layout.laneScale}`)
   screenElement.style.setProperty('--canvas-padding', `${CANVAS_PADDING}px`)
-}
-
-function fitTitle(title: HTMLElement, info: HTMLElement, meta: HTMLElement, gap: number): void {
-  const available = info.clientHeight - meta.offsetHeight - gap
-
-  shrinkFont(
-    title,
-    TITLE_MINIMUM_SIZE,
-    TITLE_STEP,
-    () => title.scrollWidth > title.clientWidth || title.offsetHeight > available,
-  )
 }
 
 function envelope(levels: readonly number[], position: number): number {
@@ -156,22 +134,18 @@ async function main(): Promise<void> {
 
   const screenElement = byId('screen')
   const probe = byId('probe')
-  const titleElement = byId('title')
   const canvas = byId<HTMLCanvasElement>('wave-canvas')
   const canvasContext = context2d(canvas)
 
   const screen = Renderer.createScreen(context)
   Renderer.applyColors(screenElement, context.colors)
 
-  const style = getComputedStyle(screenElement)
-  const layout = layoutFor(screen, readLength(style, '--space-16'))
+  const layout = layoutFor(screen, readLength(getComputedStyle(screenElement), '--space-16'))
 
   applyLayout(screenElement, layout)
   Renderer.writeTrackLabels(context)
 
   await document.fonts.ready
-
-  fitTitle(titleElement, byId('info'), byId('meta'), readLength(style, '--space-5'))
 
   canvas.width = canvas.clientWidth
   canvas.height = canvas.clientHeight

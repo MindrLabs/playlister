@@ -57,9 +57,7 @@
   font: var(--text-display-l);
   letter-spacing: -0.03em;
   text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 #artist {
@@ -74,9 +72,7 @@
   font: var(--text-micro);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 #screen[data-ratio='3:4'] #header,
