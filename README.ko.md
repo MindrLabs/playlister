@@ -6,17 +6,19 @@
 
 ## 의존성
 
-| 의존성 | 쓰는 곳 | 버전 |
-| :---: | --- | :---: |
-| Python | model-compose 서비스와 프레임 합성 스크립트를 실행합니다. | 3.12 이상 |
-| [model-compose](https://github.com/hanyeol/model-compose) | 워크플로, HTTP API, 에디터를 띄우고 `requirements.txt`로 함께 설치됩니다. | 0.4.128 |
-| Node.js, `npm` | `model-compose up`마다 템플릿과 에디터를 빌드하고 `package-lock.json`이 바뀌면 npm 패키지를 설치합니다. | 22.18 이상 |
-| `ffmpeg`, `ffprobe` | 오디오를 준비하고 트랙 클립을 인코딩해 하나로 이어붙입니다. | ✗ |
-| Google Chrome | 로그인이 필요한 링크에서 로그인할 창을 엽니다. | ✗ |
-| `deno` 같은 JS 런타임 | yt-dlp가 YouTube 링크를 처리할 때 씁니다. | ✗ |
-| Playwright Chromium | 템플릿을 열어 프레임을 그리고 `빠른 시작`에서 설치합니다. | ✗ |
+| 의존성 | 버전 |
+| :---: | :---: |
+| Python | 3.12 이상 |
+| [model-compose](https://github.com/hanyeol/model-compose) | 0.4.128 |
+| Node.js, `npm` | 22.18 이상 |
+| `ffmpeg`, `ffprobe` | ✗ |
+| Google Chrome | ✗ |
+| `deno` 같은 JS 런타임 | ✗ |
+| Playwright Chromium | ✗ |
 
 Node.js, `ffmpeg`, `ffprobe`, JS 런타임은 `PATH`에 있어야 합니다.
+
+Google Chrome은 로그인이 필요한 링크에서만 뜨고 `BROWSER_CHANNEL`로 바꿀 수 있습니다. JS 런타임은 yt-dlp가 YouTube 링크를 처리할 때만 씁니다.
 
 ## 빠른 시작
 
@@ -40,11 +42,10 @@ Windows PowerShell에서 활성화:
 .venv/Scripts/Activate.ps1
 ```
 
-패키지와 프레임 합성용 브라우저 설치:
+패키지 설치:
 
 ```bash
 python -m pip install -r requirements.txt
-python -m playwright install chromium
 ```
 
 실행:
@@ -53,7 +54,7 @@ python -m playwright install chromium
 model-compose up
 ```
 
-에디터 주소는 <http://localhost:8080>, API 주소는 <http://localhost:8080/api>, 핫 리로드되는 에디터 개발 서버 주소는 <http://localhost:5173>입니다. 첫 실행은 npm 패키지 설치까지 진행해 느린 편입니다.
+에디터 주소는 <http://localhost:8080>, API 주소는 <http://localhost:8080/api>, 핫 리로드되는 에디터 개발 서버 주소는 <http://localhost:5173>입니다. 첫 실행은 npm 패키지와 프레임 합성용 Chromium 설치까지 진행해 느린 편입니다.
 
 ## HTTP API
 
@@ -77,7 +78,6 @@ curl -X POST http://localhost:8080/api/workflows/runs \
 | `style` | `orbital`·`rippled`·`angular`·`receding`·`veiled`·`dappled`·`wobbly` 중 하나이고 기본값은 `orbital`입니다. | `input` | ✓ |
 | `fps` | `24`·`30`·`60` 중 하나이고 기본값은 `30`입니다. | `input` | ✓ |
 | `width`, `height` | 기본값은 `1280`, `720`입니다. | `input` | ✓ |
-| `band_count` | 스펙트럼 밴드 수이고 기본값은 `32`입니다. 템플릿이 스타일에 맞는 수로 리샘플링합니다. | `input` | ✓ |
 
 | 응답 필드 | 설명 |
 | --- | --- |
@@ -88,7 +88,7 @@ curl -X POST http://localhost:8080/api/workflows/runs \
 
 | 변수 | 설명 | 기본값 |
 | :---: | --- | :---: |
-| `PYTHON` | 프레임 합성과 링크 정보 읽기를 실행할 파이썬입니다. Windows에서는 가상 환경을 활성화해도 `python`이 기본 설치본으로 잡히므로 `.env`에 `PYTHON=./.venv/Scripts/python.exe`를 적습니다. | `python` |
+| `PYTHON` | 프레임 합성과 링크 정보 읽기를 실행할 Python입니다. Windows에서는 가상 환경을 활성화해도 `python`이 기본 설치본으로 잡히므로 `.env`에 `PYTHON=./.venv/Scripts/python.exe`를 적습니다. | `python` |
 | `RENDER_CONCURRENCY` | 동시에 렌더할 트랙 수입니다. 늘리면 CPU보다 RAM이 먼저 부족해집니다. | `2` |
 | `COMPOSE_TIMEOUT` | 트랙 하나가 프레임 합성에 쓸 수 있는 시간입니다. 긴 트랙이 중단되면 늘립니다. | `2h` |
 | `COMPOSE_CANVAS_WORKERS` | 프레임 합성에서 캔버스를 그리는 브라우저 페이지 수입니다. | `2` |

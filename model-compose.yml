@@ -58,7 +58,6 @@ workflows:
             artist: ${item.artist}
             track_index: ${item.track_index}
             fps: ${input.fps as select/24,30,60 | 30}
-            band_count: ${input.band_count as integer | 32}
             colors: ${item.colors}
             style: ${input.style as select/orbital,rippled,angular,receding,veiled,dappled,wobbly | orbital}
             width: ${input.width as integer | 1280}
@@ -136,7 +135,6 @@ workflows:
         input:
           audio: ${jobs.fanout-audio.output.for-spectrum}
           fps: ${input.fps as select/24,30,60 | 30}
-          band_count: ${input.band_count as integer | 32}
         output: ${output as json}
         depends_on: [ fanout-audio ]
 
@@ -437,6 +435,8 @@ components:
           - [ node, templates/scripts/build.ts ]
           - [ node, editor/scripts/build.ts ]
         start: [ node, node_modules/vite/bin/vite.js, editor, --port, "${env.WEB_PORT | 5173}", --strictPort ]
+      env:
+        PYTHON: ${env.PYTHON | python}
 
   - id: per-track-runner
     type: workflow
@@ -449,7 +449,6 @@ components:
         artist: ${input.artist}
         track_index: ${input.track_index}
         fps: ${input.fps}
-        band_count: ${input.band_count}
         colors: ${input.colors}
         style: ${input.style}
         width: ${input.width}
@@ -647,7 +646,7 @@ components:
       feature: spectrum
       audio: ${input.audio}
       frame_rate: ${input.fps}
-      band_count: ${input.band_count}
+      band_count: 32
       min_frequency: 40.0
       window_size: 2048
       window_type: hann

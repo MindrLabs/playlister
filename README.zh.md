@@ -6,17 +6,19 @@
 
 ## 依赖
 
-| 依赖 | 用途 | 版本 |
-| :---: | --- | :---: |
-| Python | 运行 model-compose 服务和帧合成脚本。 | 3.12 或更高 |
-| [model-compose](https://github.com/hanyeol/model-compose) | 运行工作流、HTTP API 和编辑器，由 `requirements.txt` 一并安装。 | 0.4.128 |
-| Node.js、`npm` | 每次 `model-compose up` 都会构建模板和编辑器，`package-lock.json` 变化时还会安装 npm 依赖包。 | 22.18 或更高 |
-| `ffmpeg`、`ffprobe` | 准备音频，编码每首曲目的片段并拼接成一段。 | ✗ |
-| Google Chrome | 为需要登录的链接打开登录窗口。 | ✗ |
-| `deno` 之类的 JS 运行时 | 让 yt-dlp 处理 YouTube 链接。 | ✗ |
-| Playwright Chromium | 打开模板绘制帧，在 `快速开始` 里安装。 | ✗ |
+| 依赖 | 版本 |
+| :---: | :---: |
+| Python | 3.12 或更高 |
+| [model-compose](https://github.com/hanyeol/model-compose) | 0.4.128 |
+| Node.js、`npm` | 22.18 或更高 |
+| `ffmpeg`、`ffprobe` | ✗ |
+| Google Chrome | ✗ |
+| `deno` 之类的 JS 运行时 | ✗ |
+| Playwright Chromium | ✗ |
 
 Node.js、`ffmpeg`、`ffprobe` 和 JS 运行时必须在 `PATH` 中。
+
+Google Chrome 只在遇到需要登录的链接时打开，可以用 `BROWSER_CHANNEL` 换成其他浏览器。JS 运行时只在 yt-dlp 处理 YouTube 链接时使用。
 
 ## 快速开始
 
@@ -40,11 +42,10 @@ source .venv/bin/activate
 .venv/Scripts/Activate.ps1
 ```
 
-安装依赖包和帧合成用的浏览器：
+安装依赖包：
 
 ```bash
 python -m pip install -r requirements.txt
-python -m playwright install chromium
 ```
 
 运行：
@@ -53,7 +54,7 @@ python -m playwright install chromium
 model-compose up
 ```
 
-编辑器地址为 <http://localhost:8080>，API 地址为 <http://localhost:8080/api>，热重载的编辑器开发服务器地址为 <http://localhost:5173>。第一次运行还会安装 npm 依赖包，所以比较慢。
+编辑器地址为 <http://localhost:8080>，API 地址为 <http://localhost:8080/api>，热重载的编辑器开发服务器地址为 <http://localhost:5173>。第一次运行还会安装 npm 依赖包和帧合成用的 Chromium，所以比较慢。
 
 ## HTTP API
 
@@ -77,7 +78,6 @@ curl -X POST http://localhost:8080/api/workflows/runs \
 | `style` | `orbital`、`rippled`、`angular`、`receding`、`veiled`、`dappled`、`wobbly` 之一，默认值 `orbital`。 | `input` | ✓ |
 | `fps` | `24`、`30`、`60` 之一，默认值 `30`。 | `input` | ✓ |
 | `width`、`height` | 默认值 `1280`、`720`。 | `input` | ✓ |
-| `band_count` | 频谱的频段数，默认值 `32`。模板会重新采样成各样式需要的数量。 | `input` | ✓ |
 
 | 响应字段 | 说明 |
 | --- | --- |

@@ -6,17 +6,19 @@ A model-compose workflow and browser editor that render a list of tracks into on
 
 ## Dependencies
 
-| Dependency | Used for | Version |
-| :---: | --- | :---: |
-| Python | Runs the model-compose service and the frame composition script. | 3.12 or later |
-| [model-compose](https://github.com/hanyeol/model-compose) | Serves the workflows, the HTTP API and the editor. Installed with `requirements.txt`. | 0.4.128 |
-| Node.js, `npm` | Every `model-compose up` builds the templates and the editor, and installs the npm packages when `package-lock.json` changes. | 22.18 or later |
-| `ffmpeg`, `ffprobe` | Prepares the audio, encodes each track clip and joins them into one. | ✗ |
-| Google Chrome | Opens the sign-in window for links that need you to sign in. | ✗ |
-| A JS runtime such as `deno` | Lets yt-dlp handle YouTube links. | ✗ |
-| Playwright Chromium | Opens the templates to draw the frames. Installed in `Quick Start`. | ✗ |
+| Dependency | Version |
+| :---: | :---: |
+| Python | 3.12 or later |
+| [model-compose](https://github.com/hanyeol/model-compose) | 0.4.128 |
+| Node.js, `npm` | 22.18 or later |
+| `ffmpeg`, `ffprobe` | ✗ |
+| Google Chrome | ✗ |
+| A JS runtime such as `deno` | ✗ |
+| Playwright Chromium | ✗ |
 
 Node.js, `ffmpeg`, `ffprobe` and the JS runtime must be in your `PATH`.
+
+Google Chrome only opens for links that need you to sign in, and you can pick another browser with `BROWSER_CHANNEL`. The JS runtime is only used when yt-dlp handles YouTube links.
 
 ## Quick Start
 
@@ -40,11 +42,10 @@ Activate it on Windows PowerShell:
 .venv/Scripts/Activate.ps1
 ```
 
-Install the packages and the browser for frame composition:
+Install the packages:
 
 ```bash
 python -m pip install -r requirements.txt
-python -m playwright install chromium
 ```
 
 Run it:
@@ -53,7 +54,7 @@ Run it:
 model-compose up
 ```
 
-The editor opens at <http://localhost:8080>, the API listens on <http://localhost:8080/api> and the hot-reloading editor dev server runs at <http://localhost:5173>. The first run also installs the npm packages, so it is slow.
+The editor opens at <http://localhost:8080>, the API listens on <http://localhost:8080/api> and the hot-reloading editor dev server runs at <http://localhost:5173>. The first run also installs the npm packages and Chromium for frame composition, so it is slow.
 
 ## HTTP API
 
@@ -77,7 +78,6 @@ curl -X POST http://localhost:8080/api/workflows/runs \
 | `style` | One of `orbital`, `rippled`, `angular`, `receding`, `veiled`, `dappled` and `wobbly`, default `orbital`. | `input` | ✓ |
 | `fps` | One of `24`, `30` and `60`, default `30`. | `input` | ✓ |
 | `width`, `height` | Defaults `1280` and `720`. | `input` | ✓ |
-| `band_count` | The number of spectrum bands, default `32`. Each template resamples them to the count its style needs. | `input` | ✓ |
 
 | Response field | Description |
 | --- | --- |

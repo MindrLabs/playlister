@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
 
 const VERSION = /(\d+)(?:\.(\d+))?(?:\.(\d+))?/
 
@@ -27,8 +28,12 @@ export function hashText(text) {
   return createHash('sha256').update(text).digest('hex')
 }
 
-export function needsInstall(lockHash, installedHash) {
-  return installedHash == null || installedHash.trim() !== lockHash
+export function readStamp(path) {
+  return existsSync(path) ? readFileSync(path, 'utf8') : null
+}
+
+export function needsInstall(requiredHash, installedHash) {
+  return installedHash == null || installedHash.trim() !== requiredHash
 }
 
 export function banner(title, lines = []) {

@@ -274,7 +274,6 @@ describe('createAppStore', () => {
     expect(store.getState().buildRenderInput()).toEqual({
       style: 'orbital',
       fps: 30,
-      band_count: 32,
       width: 1280,
       height: 720,
       tracks: [

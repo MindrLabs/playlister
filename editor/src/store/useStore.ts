@@ -55,7 +55,6 @@ export interface RenderTrackInput {
 export interface RenderInput {
   style: StyleKey
   fps: number
-  band_count: number
   width: number
   height: number
   tracks: RenderTrackInput[]
@@ -376,7 +375,6 @@ export function createAppStore(api: Api): AppStore {
         return {
           style: settings.style,
           fps: settings.fps,
-          band_count: STYLE_BAND_COUNTS[settings.style],
           width: settings.width,
           height: settings.height,
           tracks: tracks.map((track) => renderTrackInput(track, usesCover)),

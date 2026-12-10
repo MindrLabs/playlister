@@ -57,7 +57,6 @@ def parse_arguments():
     parser.add_argument("--output-folder", default="output/validate")
     parser.add_argument("--duration", type=float, default=120.0)
     parser.add_argument("--fps", type=int, default=30)
-    parser.add_argument("--band-count", type=int, default=32)
     parser.add_argument("--samples", type=int, default=12)
     parser.add_argument("--styles", default=",".join(STYLES))
     parser.add_argument("--resolutions", default=",".join(RESOLUTIONS))
@@ -577,7 +576,7 @@ async def run_compose_script(command, values):
 
 
 async def prepare_track(
-    manager, output_folder, audio_path, cover_path, fps, band_count, name
+    manager, output_folder, audio_path, cover_path, fps, name
 ):
     output = await run_workflow(
         manager,
@@ -586,7 +585,6 @@ async def prepare_track(
             "audio_path": str(audio_path),
             "cover_image": str(cover_path) if cover_path else None,
             "fps": fps,
-            "band_count": band_count,
             "name": name,
         },
     )
@@ -734,11 +732,11 @@ async def measure_cell(
     }
 
 
-async def measure_tone(manager, output_folder, inputs, fps, band_count):
+async def measure_tone(manager, output_folder, inputs, fps):
     tone = inputs / "tone.flac"
     generate_tone(tone)
     prepared = await prepare_track(
-        manager, output_folder, tone, None, fps, band_count, "tone.mp3"
+        manager, output_folder, tone, None, fps, "tone.mp3"
     )
     composed = await run_compose(
         manager,
@@ -1329,7 +1327,6 @@ async def run(arguments):
             source,
             cover,
             arguments.fps,
-            arguments.band_count,
             "signal.mp3",
         )
         spectrum_path.write_text(
@@ -1358,7 +1355,7 @@ async def run(arguments):
     if "tone" in stages and "tone" not in results:
         await ensure_memory(arguments, "tone")
         results["tone"] = await measure_tone(
-            manager, output_folder, inputs, arguments.fps, arguments.band_count
+            manager, output_folder, inputs, arguments.fps
         )
         save_results(results_path, results)
 

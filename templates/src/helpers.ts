@@ -120,6 +120,24 @@ export function resampleBands(levels: readonly number[], count: number): number[
 
   if (levels.length === 0) return new Array(count).fill(0)
 
+  if (count < levels.length) {
+    const width = levels.length / count
+
+    return Array.from({ length: count }, (_, band) => {
+      const start = band * width
+      const end = start + width
+      let total = 0
+
+      for (let source = Math.floor(start); source < Math.ceil(end); source++) {
+        const overlap = Math.min(end, source + 1) - Math.max(start, source)
+
+        total += (levels[source] || 0) * overlap
+      }
+
+      return total / width
+    })
+  }
+
   return Array.from({ length: count }, (_, band) => {
     const position = count > 1 ? (band / (count - 1)) * (levels.length - 1) : 0
     const lower = Math.floor(position)
