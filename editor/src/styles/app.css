@@ -589,7 +589,8 @@ input {
 
 .render-panel {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-3);
   margin-bottom: var(--space-5);
   padding: var(--space-4) var(--space-5);
@@ -597,12 +598,6 @@ input {
   border-radius: var(--radius-md);
   background: var(--surface-raised);
   color: var(--wave-text);
-}
-
-.render-panel.is-inline {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
 }
 
 .render-panel.is-warning {
@@ -618,6 +613,7 @@ input {
 }
 
 .render-message {
+  flex: 1 1 16em;
   margin: 0;
   color: var(--ink);
 }
@@ -626,10 +622,12 @@ input {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+  margin-left: auto;
 }
 
 .render-video {
   display: block;
+  flex-basis: 100%;
   width: 100%;
   max-height: 60vh;
   border-radius: var(--radius-sm);

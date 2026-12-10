@@ -80,7 +80,6 @@ export function RenderPanel({ render }: { render: RenderController }) {
         return (
           <>
             <p className="render-message">{RENDER_MESSAGES.done}</p>
-            {outputUrl && <video className="render-video" controls src={outputUrl} />}
             <div className="render-actions">
               {outputUrl && (
                 <a
@@ -96,6 +95,7 @@ export function RenderPanel({ render }: { render: RenderController }) {
                 닫기
               </Button>
             </div>
+            {outputUrl && <video className="render-video" controls src={outputUrl} />}
           </>
         )
       }
@@ -115,11 +115,7 @@ export function RenderPanel({ render }: { render: RenderController }) {
 
   return (
     <section
-      className={classes(
-        'render-panel',
-        tone && `is-${tone}`,
-        view.kind === 'running' && 'is-inline',
-      )}
+      className={classes('render-panel', tone && `is-${tone}`)}
       aria-live="polite"
       hidden={view.kind === 'hidden'}
     >
