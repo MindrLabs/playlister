@@ -4,18 +4,16 @@
   --track-accent: var(--accent);
   --track-text: var(--text);
 
-  --frame: var(--track-secondary);
   --ground: var(--track-primary);
   --ink: var(--track-text);
+  --arc: var(--track-secondary);
   --guide: color-mix(in srgb, var(--track-text) 40%, transparent);
   --needle: var(--track-accent);
 
-  --space-frame: 10px;
   --space-1: 4px;
   --space-2: 8px;
   --space-4: 16px;
   --space-20: 80px;
-  --radius-frame: 15px;
   --stroke-guide: 0.75px;
   --stroke-line: 1px;
   --font-sans: 'Pretendard Variable', 'Pretendard', system-ui, sans-serif;
@@ -23,8 +21,6 @@
   --text-headline: 400 68px/1.03 var(--font-sans);
   --text-mono: 400 12.5px/1.2 var(--font-mono);
 
-  padding: var(--space-frame);
-  background: var(--frame);
   font-family: var(--font-sans);
   word-break: keep-all;
 }
@@ -33,7 +29,6 @@
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: var(--radius-frame);
   background: var(--ground);
   color: var(--ink);
   overflow: hidden;

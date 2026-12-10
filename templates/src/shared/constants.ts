@@ -50,7 +50,7 @@ export const STYLE_COLOR_ROLES: Readonly<Record<StyleKey, readonly ColorRole[]>>
   orbital: ALL_COLOR_ROLES,
   rippled: ALL_COLOR_ROLES,
   angular: ALL_COLOR_ROLES,
-  receding: ['primary', 'secondary', 'text'],
+  receding: ALL_COLOR_ROLES,
   veiled: ALL_COLOR_ROLES,
   dappled: ALL_COLOR_ROLES,
   wobbly: ALL_COLOR_ROLES,

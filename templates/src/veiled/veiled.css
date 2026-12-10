@@ -7,7 +7,7 @@
   --signal: var(--track-primary);
   --on-signal: var(--track-text);
   --signal-ink: var(--track-accent);
-  --muted: color-mix(in srgb, var(--track-text) 62%, var(--track-secondary));
+  --muted: color-mix(in srgb, var(--track-text) 62%, var(--track-primary));
   --line-soft: color-mix(in srgb, var(--track-text) 18%, var(--track-secondary));
 
   --space-5: 20px;
@@ -91,7 +91,7 @@
 }
 
 #elapsed-time {
-  color: var(--signal-ink);
+  color: var(--on-signal);
 }
 
 #total-time {

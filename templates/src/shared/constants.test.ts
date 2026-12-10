@@ -70,7 +70,7 @@ describe('constants', () => {
       orbital: roles,
       rippled: roles,
       angular: roles,
-      receding: ['primary', 'secondary', 'text'],
+      receding: roles,
       veiled: roles,
       dappled: roles,
       wobbly: roles,

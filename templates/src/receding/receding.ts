@@ -35,7 +35,17 @@ const ELLIPSIS = '…'
 const DIGIT = /[0-9]/
 const DIGITS = '0123456789'
 
-const COLOR_TOKENS = ['ground', 'ink', 'muted', 'faint', 'ghost', 'label', 'line'] as const
+const COLOR_TOKENS = [
+  'ground',
+  'ink',
+  'muted',
+  'faint',
+  'ghost',
+  'label',
+  'line',
+  'crosshair',
+  'highlight',
+] as const
 
 type ColorToken = (typeof COLOR_TOKENS)[number]
 type Palette = Record<ColorToken, string>
@@ -84,6 +94,7 @@ interface Label {
   text: string
   face: Typeface
   tabular: boolean
+  highlighted: boolean
   horizontal: Edge
   vertical: Edge
 }
@@ -352,7 +363,7 @@ function drawLabel(
   const x = edgePosition(label.horizontal, screen.width, width)
   const y = edgePosition(label.vertical, screen.height, height)
 
-  canvasContext.fillStyle = palette.label
+  canvasContext.fillStyle = label.highlighted ? palette.highlight : palette.label
   canvasContext.fillRect(x, y, width, height)
   canvasContext.strokeStyle = palette.line
   canvasContext.lineWidth = hair
@@ -422,6 +433,7 @@ async function main(): Promise<void> {
       text: fittedLabelText(canvasContext, title, titleFace, titleLeft, screen, spacing),
       face: titleFace,
       tabular: false,
+      highlighted: false,
       horizontal: { fromEnd: false, offset: titleLeft },
       vertical: { fromEnd: false, offset: spacing.space12 },
     },
@@ -429,6 +441,7 @@ async function main(): Promise<void> {
       text: fittedLabelText(canvasContext, artist, uiFace, artistLeft, screen, spacing),
       face: uiFace,
       tabular: false,
+      highlighted: false,
       horizontal: { fromEnd: false, offset: artistLeft },
       vertical: { fromEnd: false, offset: spacing.space12 + spacing.space8 },
     },
@@ -437,6 +450,7 @@ async function main(): Promise<void> {
     text: formatTime(context.duration),
     face: uiFace,
     tabular: true,
+    highlighted: false,
     horizontal: { fromEnd: true, offset: spacing.space12 + spacing.space6 },
     vertical: { fromEnd: true, offset: spacing.space12 + spacing.space8 },
   }
@@ -450,6 +464,7 @@ async function main(): Promise<void> {
       text: formatTime(time),
       face: titleFace,
       tabular: true,
+      highlighted: true,
       horizontal: { fromEnd: true, offset: spacing.space8 + spacing.space6 },
       vertical: { fromEnd: true, offset: spacing.space12 },
     }
@@ -462,7 +477,7 @@ async function main(): Promise<void> {
       drawRing(canvasContext, ring, palette[ring.tone], wordmarkFace, ringTexts, spacing)
     }
 
-    drawCrosshair(canvasContext, screen, palette.line, spacing)
+    drawCrosshair(canvasContext, screen, palette.crosshair, spacing)
 
     for (const label of [...fixedLabels, elapsedLabel, totalLabel]) {
       drawLabel(canvasContext, label, screen, palette, spacing)

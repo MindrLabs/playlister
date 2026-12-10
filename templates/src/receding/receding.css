@@ -1,6 +1,7 @@
 #screen {
   --track-primary: var(--primary);
   --track-secondary: var(--secondary);
+  --track-accent: var(--accent);
   --track-text: var(--text);
 
   --ground: var(--track-primary);
@@ -10,6 +11,8 @@
   --ghost: color-mix(in srgb, var(--track-text) 15%, var(--track-primary));
   --label: var(--track-secondary);
   --line: var(--track-text);
+  --crosshair: var(--track-secondary);
+  --highlight: var(--track-accent);
 
   --space-1: 2px;
   --space-2: 4px;

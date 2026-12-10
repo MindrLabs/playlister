@@ -64,6 +64,7 @@ interface Note {
 interface Palette {
   ground: string
   ink: string
+  arc: string
   needle: string
 }
 
@@ -94,6 +95,7 @@ function readPalette(element: HTMLElement): Palette {
   return {
     ground: readToken(style, '--ground'),
     ink: readToken(style, '--ink'),
+    arc: readToken(style, '--arc'),
     needle: readToken(style, '--needle'),
   }
 }
@@ -221,7 +223,7 @@ function drawArcs(
   levels: readonly number[],
   palette: Palette,
 ): void {
-  canvasContext.strokeStyle = palette.ink
+  canvasContext.strokeStyle = palette.arc
   canvasContext.lineWidth = INK_STROKE_WIDTH
   canvasContext.lineCap = 'round'
   canvasContext.beginPath()
@@ -301,7 +303,7 @@ function drawNote(
     note.width - 2 * inset,
     note.height - 2 * inset,
   )
-  canvasContext.fillStyle = palette.needle
+  canvasContext.fillStyle = palette.ink
   canvasContext.textBaseline = 'middle'
   canvasContext.fillText(label, left + tokens.strokeLine + tokens.space2, top + note.height / 2)
 }
