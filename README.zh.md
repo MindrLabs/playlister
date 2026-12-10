@@ -16,9 +16,7 @@
 | `deno` 之类的 JS 运行时 | ✗ |
 | Playwright Chromium | ✗ |
 
-Node.js、`ffmpeg`、`ffprobe` 和 JS 运行时必须在 `PATH` 中。
-
-Google Chrome 只在遇到需要登录的链接时打开，可以用 `BROWSER_CHANNEL` 换成其他浏览器。JS 运行时只在 yt-dlp 处理 YouTube 链接时使用。
+Node.js、`ffmpeg`、`ffprobe` 和 JS 运行时必须在 `PATH` 中。Google Chrome 只在遇到需要登录的链接时打开，可以用 `BROWSER_CHANNEL` 换成其他浏览器。JS 运行时只在 yt-dlp 处理 YouTube 链接时使用。
 
 ## 快速开始
 

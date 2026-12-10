@@ -16,9 +16,7 @@
 | `deno` 같은 JS 런타임 | ✗ |
 | Playwright Chromium | ✗ |
 
-Node.js, `ffmpeg`, `ffprobe`, JS 런타임은 `PATH`에 있어야 합니다.
-
-Google Chrome은 로그인이 필요한 링크에서만 뜨고 `BROWSER_CHANNEL`로 바꿀 수 있습니다. JS 런타임은 yt-dlp가 YouTube 링크를 처리할 때만 씁니다.
+Node.js, `ffmpeg`, `ffprobe`, JS 런타임은 `PATH`에 있어야 합니다. Google Chrome은 로그인이 필요한 링크에서만 뜨고 `BROWSER_CHANNEL`로 바꿀 수 있습니다. JS 런타임은 yt-dlp가 YouTube 링크를 처리할 때만 씁니다.
 
 ## 빠른 시작
 

@@ -16,9 +16,7 @@ A model-compose workflow and browser editor that render a list of tracks into on
 | A JS runtime such as `deno` | ✗ |
 | Playwright Chromium | ✗ |
 
-Node.js, `ffmpeg`, `ffprobe` and the JS runtime must be in your `PATH`.
-
-Google Chrome only opens for links that need you to sign in, and you can pick another browser with `BROWSER_CHANNEL`. The JS runtime is only used when yt-dlp handles YouTube links.
+Node.js, `ffmpeg`, `ffprobe` and the JS runtime must be in your `PATH`. Google Chrome only opens for links that need you to sign in, and you can pick another browser with `BROWSER_CHANNEL`. The JS runtime is only used when yt-dlp handles YouTube links.
 
 ## Quick Start
 
