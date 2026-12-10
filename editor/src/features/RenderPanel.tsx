@@ -115,7 +115,11 @@ export function RenderPanel({ render }: { render: RenderController }) {
 
   return (
     <section
-      className={classes('render-panel', tone && `is-${tone}`)}
+      className={classes(
+        'render-panel',
+        tone && `is-${tone}`,
+        view.kind === 'running' && 'is-inline',
+      )}
       aria-live="polite"
       hidden={view.kind === 'hidden'}
     >

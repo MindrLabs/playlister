@@ -599,6 +599,12 @@ input {
   color: var(--wave-text);
 }
 
+.render-panel.is-inline {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .render-panel.is-warning {
   color: var(--warning);
 }
