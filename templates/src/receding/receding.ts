@@ -433,7 +433,7 @@ async function main(): Promise<void> {
       text: fittedLabelText(canvasContext, title, titleFace, titleLeft, screen, spacing),
       face: titleFace,
       tabular: false,
-      highlighted: false,
+      highlighted: true,
       horizontal: { fromEnd: false, offset: titleLeft },
       vertical: { fromEnd: false, offset: spacing.space12 },
     },
@@ -464,7 +464,7 @@ async function main(): Promise<void> {
       text: formatTime(time),
       face: titleFace,
       tabular: true,
-      highlighted: true,
+      highlighted: false,
       horizontal: { fromEnd: true, offset: spacing.space8 + spacing.space6 },
       vertical: { fromEnd: true, offset: spacing.space12 },
     }

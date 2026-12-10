@@ -672,7 +672,9 @@ async def compose(arguments, properties):
     receiver_url = f"http://127.0.0.1:{receiver.server_address[1]}"
 
     async with async_playwright() as playwright:
-        browser = await playwright.chromium.launch(headless=True)
+        browser = await playwright.chromium.launch(
+            headless=True, args=["--allow-file-access-from-files"]
+        )
         encoder = None
         lookaheads = []
         encoder_finished = False

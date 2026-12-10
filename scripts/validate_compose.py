@@ -325,9 +325,13 @@ def encode_truth(truth, folder, quality, fps):
     return decode_frames(path, list(range(len(truth))), width, height)
 
 
-def build_configuration(store_folder):
+def build_configuration(store_folder, env):
+    from mindor.dsl.loader import ComposeConfigLoader
+
     configuration = yaml.safe_load(
-        (ROOT / "model-compose.yml").read_text(encoding="utf-8")
+        ComposeConfigLoader("model-compose")._resolve_environment_variables(
+            (ROOT / "model-compose.yml").read_text(encoding="utf-8"), env
+        )
     )
     track = next(
         workflow
@@ -424,16 +428,15 @@ def open_manager(output_folder):
     from mindor.dsl.loader import load_compose_config
 
     path = output_folder / "validate-compose.yml"
-    configuration = build_configuration(output_folder / "runs")
+    env = load_env_files(".", [])
+    configuration = build_configuration(output_folder / "runs", env)
     path.write_text(
         yaml.safe_dump(
             configuration, sort_keys=False, allow_unicode=True, width=1000
         ),
         encoding="utf-8",
     )
-    return ComposeManager(
-        load_compose_config(".", [path], load_env_files(".", [])), daemon=False
-    )
+    return ComposeManager(load_compose_config(".", [path], env), daemon=False)
 
 
 async def run_workflow(manager, workflow_id, values):
