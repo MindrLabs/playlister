@@ -47,7 +47,7 @@ workflows:
 
       - id: render-tracks
         type: for-each
-        batch_size: ${env.RENDER_CONCURRENCY | 2}
+        batch_size: ${env.RENDER_BATCH_SIZE | 2}
         input: ${jobs.attach-sources.output}
         do:
           component: per-track-runner
@@ -532,7 +532,7 @@ components:
     browser: chromium
     channel: ${env.BROWSER_CHANNEL | chrome}
     headless: false
-    persistent_dir: ${env.BROWSER_PROFILE | ""}
+    persistent_dir: ${env.BROWSER_PERSISTENT_DIR | ""}
     args: [ --disable-blink-features=AutomationControlled ]
     actions:
       - id: navigate

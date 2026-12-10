@@ -41,38 +41,16 @@ if (!needsInstall(lockHash, installedHash)) {
 }
 
 const python = process.env.PYTHON || 'python'
-const requirementsHash = hashText(readFileSync(join(root, 'requirements.txt')))
 
 try {
-  const pythonPrefix = execFileSync(python, ['-c', 'import sys; print(sys.prefix)'], {
-    cwd: root,
-    encoding: 'utf8',
-  }).trim()
-  const requirementsStamp = join(
-    root,
-    'node_modules',
-    `.requirements-${hashText(pythonPrefix).slice(0, 16)}.sha256`,
-  )
-
-  if (!needsInstall(requirementsHash, readStamp(requirementsStamp))) {
-    console.log('Python packages match requirements.txt.')
-  } else {
-    execFileSync(
-      python,
-      ['-m', 'pip', 'install', '--require-virtualenv', '-r', 'requirements.txt'],
-      { cwd: root, stdio: 'inherit' },
-    )
-    writeFileSync(requirementsStamp, `${requirementsHash}\n`)
-  }
-
   execFileSync(python, ['-m', 'playwright', 'install', 'chromium'], { cwd: root, stdio: 'inherit' })
 } catch (error) {
   console.error(
-    banner('Installing the Python packages or Chromium failed.', [
+    banner('Installing Chromium failed.', [
       error.message.split('\n')[0],
-      'Fix the error and run `model-compose up` again.',
+      'Run `uv sync` if Playwright is missing, then run `model-compose up` again.',
       `Set PYTHON in .env if ${python} is not the interpreter that runs Playlister.`,
-      'PYTHON must point to a virtual environment, such as ./.venv/Scripts/python.exe.',
+      'PYTHON must point to the virtual environment, such as ./.venv/Scripts/python.exe.',
     ]),
   )
   process.exit(1)

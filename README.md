@@ -9,6 +9,7 @@ A model-compose workflow and browser editor that render a list of tracks into on
 | Dependency | Version |
 | :---: | :---: |
 | Python | 3.12 or later |
+| [uv](https://github.com/astral-sh/uv) | ✗ |
 | [model-compose](https://github.com/hanyeol/model-compose) | 0.4.128 |
 | Node.js, `npm` | 22.18 or later |
 | `ffmpeg`, `ffprobe` | ✗ |
@@ -27,10 +28,15 @@ git clone https://github.com/MindrLabs/playlister.git
 cd playlister
 ```
 
-Create and activate a virtual environment:
+Install the packages:
 
 ```bash
-python -m venv .venv
+uv sync
+```
+
+Activate the virtual environment:
+
+```bash
 source .venv/bin/activate
 ```
 
@@ -38,12 +44,6 @@ Activate it on Windows PowerShell:
 
 ```powershell
 .venv/Scripts/Activate.ps1
-```
-
-Install the packages:
-
-```bash
-python -m pip install -r requirements.txt
 ```
 
 Run it:
@@ -87,12 +87,12 @@ curl -X POST http://localhost:8080/api/workflows/runs \
 | Variable | Description | Default |
 | :---: | --- | :---: |
 | `PYTHON` | The Python that runs frame composition and reads link details. On Windows `python` resolves to the base install even inside an active virtual environment, so put `PYTHON=./.venv/Scripts/python.exe` in `.env`. | `python` |
-| `RENDER_CONCURRENCY` | How many tracks render at once. Raise it and RAM runs out before CPU does. | `2` |
+| `RENDER_BATCH_SIZE` | How many tracks render at once. Raise it and RAM runs out before CPU does. | `2` |
 | `COMPOSE_TIMEOUT` | How long one track may spend in frame composition. Raise it when long tracks get stopped. | `2h` |
 | `COMPOSE_CANVAS_WORKERS` | How many browser pages draw the canvas during frame composition. | `2` |
 | `COMPOSE_PATCH_WORKERS` | How many browser pages capture the changing regions outside the canvas during frame composition. | `4` |
 | `BROWSER_CHANNEL` | The browser opened for sign-in. | `chrome` |
-| `BROWSER_PROFILE` | Absolute path of a browser profile that keeps you signed in. When empty, the sign-in is lost when the service stops. | ✗ |
+| `BROWSER_PERSISTENT_DIR` | Absolute path of a browser profile that keeps you signed in. When empty, the sign-in is lost when the service stops. | ✗ |
 | `PORT` | The port the HTTP API and the editor are served on. | `8080` |
 | `WEB_PORT` | The port of the hot-reloading editor dev server. | `5173` |
 

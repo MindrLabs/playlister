@@ -9,6 +9,7 @@
 | 依赖 | 版本 |
 | :---: | :---: |
 | Python | 3.12 或更高 |
+| [uv](https://github.com/astral-sh/uv) | ✗ |
 | [model-compose](https://github.com/hanyeol/model-compose) | 0.4.128 |
 | Node.js、`npm` | 22.18 或更高 |
 | `ffmpeg`、`ffprobe` | ✗ |
@@ -27,10 +28,15 @@ git clone https://github.com/MindrLabs/playlister.git
 cd playlister
 ```
 
-创建并激活虚拟环境：
+安装依赖包：
 
 ```bash
-python -m venv .venv
+uv sync
+```
+
+激活虚拟环境：
+
+```bash
 source .venv/bin/activate
 ```
 
@@ -38,12 +44,6 @@ source .venv/bin/activate
 
 ```powershell
 .venv/Scripts/Activate.ps1
-```
-
-安装依赖包：
-
-```bash
-python -m pip install -r requirements.txt
 ```
 
 运行：
@@ -87,12 +87,12 @@ curl -X POST http://localhost:8080/api/workflows/runs \
 | 变量 | 说明 | 默认值 |
 | :---: | --- | :---: |
 | `PYTHON` | 运行帧合成和读取链接信息的 Python。在 Windows 上即使激活了虚拟环境，`python` 也会指向系统安装的版本，所以要在 `.env` 里写上 `PYTHON=./.venv/Scripts/python.exe`。 | `python` |
-| `RENDER_CONCURRENCY` | 同时渲染的曲目数。调高后先耗尽的是内存而不是 CPU。 | `2` |
+| `RENDER_BATCH_SIZE` | 同时渲染的曲目数。调高后先耗尽的是内存而不是 CPU。 | `2` |
 | `COMPOSE_TIMEOUT` | 单首曲目在帧合成上最多能花的时间。长曲目被终止时调大。 | `2h` |
 | `COMPOSE_CANVAS_WORKERS` | 帧合成时绘制画布的浏览器页面数。 | `2` |
 | `COMPOSE_PATCH_WORKERS` | 帧合成时截取画布之外变化区域的浏览器页面数。 | `4` |
 | `BROWSER_CHANNEL` | 登录时打开的浏览器。 | `chrome` |
-| `BROWSER_PROFILE` | 保存登录状态的浏览器配置目录的绝对路径。留空时服务停止后登录状态也会丢失。 | ✗ |
+| `BROWSER_PERSISTENT_DIR` | 保存登录状态的浏览器配置目录的绝对路径。留空时服务停止后登录状态也会丢失。 | ✗ |
 | `PORT` | HTTP API 和编辑器使用的端口。 | `8080` |
 | `WEB_PORT` | 热重载的编辑器开发服务器使用的端口。 | `5173` |
 

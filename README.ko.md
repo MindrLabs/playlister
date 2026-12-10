@@ -9,6 +9,7 @@
 | 의존성 | 버전 |
 | :---: | :---: |
 | Python | 3.12 이상 |
+| [uv](https://github.com/astral-sh/uv) | ✗ |
 | [model-compose](https://github.com/hanyeol/model-compose) | 0.4.128 |
 | Node.js, `npm` | 22.18 이상 |
 | `ffmpeg`, `ffprobe` | ✗ |
@@ -27,10 +28,15 @@ git clone https://github.com/MindrLabs/playlister.git
 cd playlister
 ```
 
-가상 환경 생성과 활성화:
+패키지 설치:
 
 ```bash
-python -m venv .venv
+uv sync
+```
+
+가상 환경 활성화:
+
+```bash
 source .venv/bin/activate
 ```
 
@@ -38,12 +44,6 @@ Windows PowerShell에서 활성화:
 
 ```powershell
 .venv/Scripts/Activate.ps1
-```
-
-패키지 설치:
-
-```bash
-python -m pip install -r requirements.txt
 ```
 
 실행:
@@ -87,12 +87,12 @@ curl -X POST http://localhost:8080/api/workflows/runs \
 | 변수 | 설명 | 기본값 |
 | :---: | --- | :---: |
 | `PYTHON` | 프레임 합성과 링크 정보 읽기를 실행할 Python입니다. Windows에서는 가상 환경을 활성화해도 `python`이 기본 설치본으로 잡히므로 `.env`에 `PYTHON=./.venv/Scripts/python.exe`를 적습니다. | `python` |
-| `RENDER_CONCURRENCY` | 동시에 렌더할 트랙 수입니다. 늘리면 CPU보다 RAM이 먼저 부족해집니다. | `2` |
+| `RENDER_BATCH_SIZE` | 동시에 렌더할 트랙 수입니다. 늘리면 CPU보다 RAM이 먼저 부족해집니다. | `2` |
 | `COMPOSE_TIMEOUT` | 트랙 하나가 프레임 합성에 쓸 수 있는 시간입니다. 긴 트랙이 중단되면 늘립니다. | `2h` |
 | `COMPOSE_CANVAS_WORKERS` | 프레임 합성에서 캔버스를 그리는 브라우저 페이지 수입니다. | `2` |
 | `COMPOSE_PATCH_WORKERS` | 프레임 합성에서 캔버스 밖의 바뀌는 영역을 찍는 브라우저 페이지 수입니다. | `4` |
 | `BROWSER_CHANNEL` | 로그인할 때 띄울 브라우저입니다. | `chrome` |
-| `BROWSER_PROFILE` | 로그인 상태를 남겨 둘 브라우저 프로필의 절대 경로입니다. 비우면 서비스가 꺼질 때 로그인도 함께 사라집니다. | ✗ |
+| `BROWSER_PERSISTENT_DIR` | 로그인 상태를 남겨 둘 브라우저 프로필의 절대 경로입니다. 비우면 서비스가 꺼질 때 로그인도 함께 사라집니다. | ✗ |
 | `PORT` | HTTP API와 에디터 포트입니다. | `8080` |
 | `WEB_PORT` | 핫 리로드되는 에디터 개발 서버 포트입니다. | `5173` |
 
