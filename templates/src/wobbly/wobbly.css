@@ -92,6 +92,11 @@
   --line-limit: 3;
 }
 
+#screen[data-ratio='3:4'] #title,
+#screen[data-ratio='9:16'] #title {
+  --line-limit: 1;
+}
+
 #progress {
   display: flex;
   align-items: center;

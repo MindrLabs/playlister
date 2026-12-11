@@ -45,7 +45,7 @@ const BOARD_INFO_WIDTH = 400
 const BOARD_DIVIDER_OFFSET = 454
 const BOARD_WAVE_WIDTH = 644
 const BOARD_WAVE_HEIGHT = 528
-const STACK_WAVE_SHARE = 0.5
+const STACK_WAVE_SHARE = 0.45
 
 function layoutFor(screen: Screen, inset: number): Layout {
   const contentWidth = screen.width - 2 * inset

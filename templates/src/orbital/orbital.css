@@ -77,20 +77,13 @@
   --line-limit: 1;
 }
 
-#screen[data-ratio='3:4'] #header,
-#screen[data-ratio='9:16'] #header {
-  flex-direction: column;
-  gap: var(--space-3);
+#screen[data-ratio='1:1'] #title {
+  --line-limit: 2;
 }
 
 #screen[data-ratio='3:4'] #title,
 #screen[data-ratio='9:16'] #title {
-  max-width: 100%;
-}
-
-#screen[data-ratio='3:4'] #artist,
-#screen[data-ratio='9:16'] #artist {
-  max-width: 100%;
+  --line-limit: 3;
 }
 
 #progress {
