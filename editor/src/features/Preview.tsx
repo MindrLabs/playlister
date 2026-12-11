@@ -8,6 +8,7 @@ import {
   STYLE_USES_COVER,
 } from '@playlister/templates/shared/constants.ts'
 
+import { messages } from '../lib/i18n.ts'
 import { effective } from '../lib/track.ts'
 import { trackColors, useStore } from '../store/useStore.ts'
 import { usePreview, type PreviewProperties } from './usePreview.ts'
@@ -53,7 +54,7 @@ export function Preview() {
   } as CSSProperties
 
   return (
-    <aside className="preview-column" aria-label="미리보기" style={columnStyle}>
+    <aside className="preview-column" aria-label={messages.preview.label} style={columnStyle}>
       <div className="preview-stage">
         {properties ? (
           <div className="preview-screen">
@@ -61,15 +62,13 @@ export function Preview() {
               key={generation}
               ref={frameRef}
               className="preview-frame"
-              title="곡 미리보기"
+              title={messages.preview.frame}
               scrolling="no"
               src={`/templates/${properties.style}.html`}
             />
           </div>
         ) : (
-          <p className="preview-empty">
-            링크 칸에 영상 링크를 붙여 넣거나 오디오 파일을 끌어다 놓으면 여기서 미리 볼 수 있어요
-          </p>
+          <p className="preview-empty">{messages.preview.empty}</p>
         )}
       </div>
     </aside>

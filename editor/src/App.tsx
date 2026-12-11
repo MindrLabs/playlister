@@ -17,6 +17,8 @@ import { RenderPanel } from './features/RenderPanel.tsx'
 import { isRenderBusy, useRender, type RenderController } from './features/useRender.ts'
 import { TrackList } from './features/TrackList.tsx'
 import type { Api } from './lib/api.ts'
+import { messages } from './lib/i18n.ts'
+import { acquireResumeLock } from './lib/persistence.ts'
 import { StoreContext, storeFor, useStore } from './store/useStore.ts'
 
 const HEADER_HEIGHT_PROPERTY = '--header-height'
@@ -81,21 +83,21 @@ function Header({ start, isRenderPanelVisible }: HeaderProps) {
         <span className="brand">Playlister</span>
         <div className="header-settings">
           <Dropdown
-            label="스타일"
+            label={messages.header.style}
             options={styles.map((style) => ({ value: style, label: capitalize(style) }))}
             selected={settings.style}
             onPick={setStyle}
             disabled={busy}
           />
           <Segments
-            label="비율"
+            label={messages.header.ratio}
             options={RATIO_OPTIONS}
             selected={settings.ratio}
             onPick={setRatio}
             disabled={busy}
           />
           <Segments
-            label="해상도"
+            label={messages.header.resolution}
             options={resolutionOptions(settings.ratio)}
             selected={`${settings.width}x${settings.height}`}
             onPick={(resolution) => {
@@ -105,7 +107,7 @@ function Header({ start, isRenderPanelVisible }: HeaderProps) {
             disabled={busy}
           />
           <Segments
-            label="초당 프레임"
+            label={messages.header.fps}
             options={fpsOptions.map((fps) => ({ value: fps, label: `${fps}fps` }))}
             selected={settings.fps}
             onPick={setFps}
@@ -118,7 +120,7 @@ function Header({ start, isRenderPanelVisible }: HeaderProps) {
           disabled={busy || !hasTracks}
           onClick={() => requestRender(start)}
         >
-          {busy ? '만드는 중…' : '영상 만들기'}
+          {busy ? messages.header.rendering : messages.header.render}
         </Button>
       </div>
     </header>
@@ -146,7 +148,9 @@ export function App({ api }: { api: Api }) {
   }, [store])
 
   useEffect(() => {
-    void reattach()
+    void acquireResumeLock().then((owns) => {
+      if (owns) void reattach()
+    })
   }, [reattach])
 
   useEffect(() => {

@@ -1,4 +1,6 @@
 import type { Api } from '../lib/api.ts'
+import { messages } from '../lib/i18n.ts'
+import { readFile, writeFile } from '../lib/persistence.ts'
 import {
   DEPENDENTS,
   coverIdentity,
@@ -17,11 +19,7 @@ import {
   type TrackKey,
 } from '../lib/track.ts'
 
-export const SOURCE_MESSAGES = {
-  link: '링크 정보를 읽지 못했어요. 로그인이 필요한 사이트면 영상을 만들 때 로그인 창이 열려요.',
-  file: '파일을 읽지 못했어요. 오디오나 비디오 파일인지 확인해 주세요.',
-  cover: '커버 이미지를 읽지 못했어요. PNG, JPEG, WebP 파일로 다시 올려 주세요.',
-} as const
+export const SOURCE_MESSAGES = messages.source
 
 export interface TrackSource extends Source {
   kind?: 'link' | 'file'
@@ -42,8 +40,10 @@ export interface Sources {
   resolveLink: (trackId: string, link: string) => Promise<void>
   resolveFile: (trackId: string, file: File) => Promise<void>
   resolveCover: (trackId: string, file: File) => Promise<void>
+  resume: (trackId: string, own: OriginKey) => Promise<boolean>
   forget: (trackId: string) => void
   isPending: (trackId: string) => boolean
+  pendingIds: (own: OriginKey) => string[]
 }
 
 const DERIVED_KEYS: Record<OriginKey, readonly TrackKey[]> = {
@@ -61,6 +61,10 @@ function merge(latest: Track, draft: Track, own: OriginKey): Track {
   ])
 
   return { id: latest.id, ...Object.fromEntries(fields) } as Track
+}
+
+function fileKey(trackId: string, own: OriginKey): string {
+  return `${trackId}/${own}`
 }
 
 export function createSources({
@@ -94,6 +98,7 @@ export function createSources({
     if (!isCurrent()) return
 
     pending[own].delete(trackId)
+    void writeFile(fileKey(trackId, own), null)
     onPendingChange()
   }
 
@@ -131,12 +136,11 @@ export function createSources({
 
   async function resolveSource(
     trackId: string,
+    isCurrent: () => boolean,
     placeholder: TrackSource,
     fetchDefaults: () => Promise<unknown>,
     failure: string,
   ): Promise<void> {
-    const isCurrent = start('source', trackId)
-
     await apply(trackId, isCurrent, 'source', (draft) => setSource(draft, placeholder))
 
     try {
@@ -154,9 +158,27 @@ export function createSources({
     finish('source', trackId, isCurrent)
   }
 
-  async function resolveCover(trackId: string, file: File): Promise<void> {
-    const isCurrent = start('cover', trackId)
+  function resolveLink(trackId: string, link: string): Promise<void> {
+    return resolveSource(
+      trackId,
+      start('source', trackId),
+      { kind: 'link', url: link },
+      () => api.linkDefaults(link),
+      SOURCE_MESSAGES.link,
+    )
+  }
 
+  function resolveFileSource(trackId: string, isCurrent: () => boolean, file: File): Promise<void> {
+    return resolveSource(
+      trackId,
+      isCurrent,
+      { kind: 'file', name: file.name },
+      () => api.fileDefaults(file),
+      SOURCE_MESSAGES.file,
+    )
+  }
+
+  async function ingestCover(trackId: string, isCurrent: () => boolean, file: File): Promise<void> {
     try {
       const ingested = (await api.coverDefaults(file)) as Cover | null
 
@@ -170,8 +192,37 @@ export function createSources({
     finish('cover', trackId, isCurrent)
   }
 
+  async function resume(trackId: string, own: OriginKey): Promise<boolean> {
+    const track = read(trackId)
+
+    if (!track) return false
+
+    const source = effective(track.source) as TrackSource | null
+
+    if (own === 'source' && source?.kind === 'link' && source.url) {
+      await resolveLink(trackId, source.url)
+      return true
+    }
+
+    const isCurrent = start(own, trackId)
+    const file = await readFile(fileKey(trackId, own))
+
+    if (!isCurrent()) return true
+
+    if (!file) {
+      finish(own, trackId, isCurrent)
+      return false
+    }
+
+    if (own === 'source') await resolveFileSource(trackId, isCurrent, file)
+    else await ingestCover(trackId, isCurrent, file)
+
+    return true
+  }
+
   function forget(trackId: string): void {
     Object.values(tokens).forEach((tokensByTrack) => tokensByTrack.delete(trackId))
+    Object.keys(pending).forEach((own) => void writeFile(fileKey(trackId, own as OriginKey), null))
 
     const removed = Object.values(pending).map((pendingIds) => pendingIds.delete(trackId))
 
@@ -179,22 +230,24 @@ export function createSources({
   }
 
   return {
-    resolveLink: (trackId, link) =>
-      resolveSource(
-        trackId,
-        { kind: 'link', url: link },
-        () => api.linkDefaults(link),
-        SOURCE_MESSAGES.link,
-      ),
-    resolveFile: (trackId, file) =>
-      resolveSource(
-        trackId,
-        { kind: 'file', name: file.name },
-        () => api.fileDefaults(file),
-        SOURCE_MESSAGES.file,
-      ),
-    resolveCover,
+    resolveLink,
+    resolveFile: async (trackId, file) => {
+      const isCurrent = start('source', trackId)
+
+      await writeFile(fileKey(trackId, 'source'), file)
+
+      return resolveFileSource(trackId, isCurrent, file)
+    },
+    resolveCover: async (trackId, file) => {
+      const isCurrent = start('cover', trackId)
+
+      await writeFile(fileKey(trackId, 'cover'), file)
+
+      return ingestCover(trackId, isCurrent, file)
+    },
+    resume,
     forget,
     isPending: (trackId) => Object.values(pending).some((pendingIds) => pendingIds.has(trackId)),
+    pendingIds: (own) => [...pending[own]],
   }
 }

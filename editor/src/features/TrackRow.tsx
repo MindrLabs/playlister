@@ -8,24 +8,18 @@ import {
 } from '@playlister/templates/shared/constants.ts'
 
 import { classes } from '../components/classes.ts'
+import { messages } from '../lib/i18n.ts'
 import { COLOR_KEY_ROLES, COLOR_KEYS, effective, type Track } from '../lib/track.ts'
 import { useStore, type TextKey } from '../store/useStore.ts'
 import type { TrackSource } from './sources.ts'
 
-const COLOR_ROLE_LABELS: Readonly<Record<ColorRole, string>> = {
-  primary: '배경',
-  secondary: '바탕 면',
-  accent: '강조',
-  text: '글자',
-}
+const COLOR_ROLE_LABELS: Readonly<Record<ColorRole, string>> = messages.track.colorRoles
 
 const COLOR_ROLES = COLOR_KEYS.map((key) => {
   const role = COLOR_KEY_ROLES[key]
 
   return { role, key, label: COLOR_ROLE_LABELS[role] }
 })
-
-const UNUSED_ROLE_NOTE = '이 스타일에서는 안 쓰여요'
 
 export interface TrackRowProps {
   track: Track
@@ -73,9 +67,10 @@ export function TrackRow({
   const [draggable, setDraggable] = useState(false)
 
   const position = String(index + 1).padStart(2, '0')
-  const name = `${position}번 곡`
+  const name = messages.track.name(position)
   const roles = STYLE_COLOR_ROLES[style]
   const coverUrl = effective(track.cover)?.url || null
+  const coverAction = coverUrl ? messages.track.changeCover : messages.track.addCover
 
   function textInput(key: TextKey, className: string, label: string, placeholder: string) {
     return (
@@ -84,7 +79,7 @@ export function TrackRow({
         type="text"
         value={effective(track[key]) ?? ''}
         placeholder={placeholder}
-        aria-label={`${name} ${label}`}
+        aria-label={messages.track.field(name, label)}
         title={
           key === 'title' ? sourceLabel(effective(track.source) as TrackSource | null) : undefined
         }
@@ -129,7 +124,7 @@ export function TrackRow({
         ref={(grip) => registerGrip(track.id, grip)}
         type="button"
         className="grip"
-        aria-label={`${name} 순서 바꾸기. 끌거나 위·아래 화살표`}
+        aria-label={messages.track.reorder(name)}
         onPointerDown={() => setDraggable(true)}
         onKeyDown={(event) => {
           if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
@@ -143,9 +138,9 @@ export function TrackRow({
       <label
         className={classes('cover', coverUrl != null && 'has-image')}
         style={coverUrl ? { backgroundImage: `url("${coverUrl}")` } : undefined}
-        title={coverUrl ? '커버 바꾸기' : '커버 넣기'}
+        title={coverAction}
       >
-        <span className="visually-hidden">{name + (coverUrl ? ' 커버 바꾸기' : ' 커버 넣기')}</span>
+        <span className="visually-hidden">{messages.track.field(name, coverAction)}</span>
         <input
           className="visually-hidden"
           type="file"
@@ -159,12 +154,17 @@ export function TrackRow({
           }}
         />
       </label>
-      {textInput('title', 'is-title', '제목', isPending ? '불러오는 중…' : '제목')}
-      {textInput('artist', 'is-artist', '아티스트', '아티스트')}
-      <div className="swatches" role="group" aria-label={`${name} 색`}>
+      {textInput(
+        'title',
+        'is-title',
+        messages.track.title,
+        isPending ? messages.track.loading : messages.track.title,
+      )}
+      {textInput('artist', 'is-artist', messages.track.artist, messages.track.artist)}
+      <div className="swatches" role="group" aria-label={messages.track.colors(name)}>
         {COLOR_ROLES.map(({ role, key, label }) => {
           const isUsed = roles.includes(role)
-          const described = isUsed ? label : `${label}. ${UNUSED_ROLE_NOTE}`
+          const described = isUsed ? label : messages.track.unused(label)
 
           return (
             <label
@@ -174,7 +174,7 @@ export function TrackRow({
             >
               <input
                 type="color"
-                aria-label={`${name} ${described}`}
+                aria-label={messages.track.field(name, described)}
                 value={effective(track[key]) || DEFAULT_TRACK_COLORS[role]}
                 onChange={(event) => setColor(track.id, key, event.target.value)}
               />
@@ -185,7 +185,7 @@ export function TrackRow({
       <button
         type="button"
         className="icon-button"
-        aria-label={`${name} 빼기`}
+        aria-label={messages.track.remove(name)}
         onClick={() => removeTrack(track.id)}
       >
         <svg

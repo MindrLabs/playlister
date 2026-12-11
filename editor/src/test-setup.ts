@@ -10,6 +10,9 @@ class FakeResizeObserver {
 
 globalThis.ResizeObserver ??= FakeResizeObserver
 
+Object.defineProperty(navigator, 'languages', { configurable: true, value: ['ko-KR'] })
+Object.defineProperty(navigator, 'language', { configurable: true, value: 'ko-KR' })
+
 afterEach(() => {
   cleanup()
   localStorage.clear()

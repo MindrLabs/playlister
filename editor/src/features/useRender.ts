@@ -1,25 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { Api } from '../lib/api.ts'
+import { messages } from '../lib/i18n.ts'
 import { readStorage, writeStorage } from '../lib/persistence.ts'
 import { normalizeStatus, type TaskState } from '../lib/websocket-client.ts'
 
 export const RENDER_TASK_STORAGE_KEY = 'playlister/render-task'
+export const RENDER_VIEW_STORAGE_KEY = 'playlister/render-view'
 const FALLBACK_FILE_NAME = 'playlister.mp4'
 
-export const RENDER_MESSAGES = {
-  running: '영상을 만들고 있어요.',
-  cancelling: '취소하는 중이에요.',
-  resuming: '이어서 만드는 중이에요.',
-  waiting:
-    '다음 단계로 넘어가기 전에 기다리고 있어요. 열린 Chrome 창에서 로그인했다면 계속하기를 눌러 주세요.',
-  done: '영상을 만들었어요.',
-  cancelled: '영상 만들기를 취소했어요.',
-  failed:
-    '영상을 만들지 못했어요. model-compose 로그에서 실패한 단계를 확인한 뒤 다시 만들어 주세요.',
-  disconnected:
-    '영상을 만드는 model-compose와 연결이 끊겼어요. model-compose가 실행 중인지 확인해 주세요.',
-} as const
+export const RENDER_MESSAGES = messages.render
 
 export interface RenderOutput {
   url?: string
@@ -48,6 +38,7 @@ export interface RenderController {
 
 const HIDDEN: RenderView = { kind: 'hidden' }
 const BUSY_KINDS: readonly RenderView['kind'][] = ['running', 'cancelling', 'resuming', 'waiting']
+const SETTLED_KINDS: readonly RenderView['kind'][] = ['done', 'cancelled', 'failed', 'disconnected']
 
 export function isRenderBusy(view: RenderView): boolean {
   return BUSY_KINDS.includes(view.kind)
@@ -60,28 +51,43 @@ export function outputFileName(output: RenderOutput): string {
 }
 
 function rememberTask(taskId: string) {
-  writeStorage('sessionStorage', RENDER_TASK_STORAGE_KEY, taskId)
+  writeStorage('localStorage', RENDER_TASK_STORAGE_KEY, taskId)
 }
 
 function forgetTask() {
-  writeStorage('sessionStorage', RENDER_TASK_STORAGE_KEY, null)
+  writeStorage('localStorage', RENDER_TASK_STORAGE_KEY, null)
 }
 
 function rememberedTask(): string | null {
-  return readStorage('sessionStorage', RENDER_TASK_STORAGE_KEY)
+  return readStorage('localStorage', RENDER_TASK_STORAGE_KEY)
+}
+
+function rememberView(view: RenderView) {
+  writeStorage(
+    'localStorage',
+    RENDER_VIEW_STORAGE_KEY,
+    SETTLED_KINDS.includes(view.kind) ? JSON.stringify(view) : null,
+  )
+}
+
+function rememberedView(): RenderView {
+  const raw = readStorage('localStorage', RENDER_VIEW_STORAGE_KEY)
+
+  if (!raw) return HIDDEN
+
+  try {
+    const view = JSON.parse(raw) as RenderView
+
+    if (view.kind === 'done' && (typeof view.output !== 'object' || !view.output)) return HIDDEN
+
+    return SETTLED_KINDS.includes(view.kind) ? view : HIDDEN
+  } catch {
+    return HIDDEN
+  }
 }
 
 function isInterrupted(state: TaskState): boolean {
   return normalizeStatus(state.status) === 'interrupted'
-}
-
-function interruptMessage(state: TaskState): string {
-  const interrupts = Array.isArray(state.interrupt)
-    ? (state.interrupt as { message?: unknown }[])
-    : []
-  const message = interrupts[0]?.message
-
-  return typeof message === 'string' && message ? message : RENDER_MESSAGES.waiting
 }
 
 export function useRender({ api }: { api: Api }): RenderController {
@@ -101,6 +107,8 @@ export function useRender({ api }: { api: Api }): RenderController {
   }, [])
 
   const show = useCallback((next: RenderView) => {
+    rememberView(next)
+
     if (mounted.current) setView(next)
   }, [])
 
@@ -109,7 +117,7 @@ export function useRender({ api }: { api: Api }): RenderController {
       if (cancelRequested.current) return
 
       if (isInterrupted(state) && !resumeRequested.current) {
-        show({ kind: 'waiting', message: interruptMessage(state) })
+        show({ kind: 'waiting', message: RENDER_MESSAGES.waiting })
         return
       }
 
@@ -210,7 +218,12 @@ export function useRender({ api }: { api: Api }): RenderController {
   const reattach = useCallback(async () => {
     const taskId = rememberedTask()
 
-    if (!taskId || inProgress.current) return
+    if (inProgress.current) return
+
+    if (!taskId) {
+      show(rememberedView())
+      return
+    }
 
     inProgress.current = true
     activeTaskId.current = taskId

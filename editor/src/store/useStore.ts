@@ -15,7 +15,15 @@ import {
 
 import { createSources, type TrackSource } from '../features/sources.ts'
 import { RENDER_WORKFLOW_ID, type Api } from '../lib/api.ts'
-import { load, save, type PersistedState } from '../lib/persistence.ts'
+import { messages } from '../lib/i18n.ts'
+import {
+  acquireResumeLock,
+  load,
+  save,
+  type PersistedState,
+  type Status,
+} from '../lib/persistence.ts'
+import type { OriginKey } from '../lib/state.ts'
 import {
   COLOR_KEY_ROLES,
   COLOR_KEYS,
@@ -30,18 +38,16 @@ const LINK_PATTERN = /^https?:\/\/\S+$/i
 const MEDIA_TYPE_PATTERN = /^(audio|video)\//
 const TRACK_ID_PATTERN = /^t(\d+)$/
 
-export const STATUS_MESSAGES = {
-  pending: '곡 정보를 불러오는 중이에요. 끝나면 다시 눌러 주세요.',
-  invalidLink: 'http:// 나 https:// 로 시작하는 링크를 넣어 주세요.',
-  missingSource: '불러오지 못한 곡이 있어요. 그 곡을 빼거나 다시 추가해 주세요.',
-} as const
+const ORIGIN_KEYS: readonly OriginKey[] = ['source', 'cover']
+
+export const STATUS_MESSAGES = messages.status
+
+const LOST_MESSAGES: Record<OriginKey, string> = {
+  source: STATUS_MESSAGES.lostFile,
+  cover: STATUS_MESSAGES.lostCover,
+}
 
 export type TextKey = 'title' | 'artist'
-
-export interface Status {
-  message: string
-  isError: boolean
-}
 
 export interface RenderTrackInput {
   url: string | null
@@ -69,6 +75,7 @@ export interface AppState {
   nextId: number
   busy: boolean
   pendingIds: string[]
+  pendingIdsByOrigin: Record<OriginKey, string[]>
   status: Status | null
   setStyle: (style: StyleKey) => void
   setRatio: (ratio: RatioKey) => void
@@ -88,6 +95,7 @@ export interface AppState {
   requestRender: (start: (input: RenderInput) => unknown) => void
   buildRenderInput: () => RenderInput
   adoptWorkflowSchema: () => Promise<void>
+  resumePending: () => void
 }
 
 export type AppStore = StoreApi<AppState>
@@ -130,6 +138,15 @@ function isSavedTrack(value: unknown): value is Track {
   return typeof value === 'object' && value !== null && typeof (value as Track).id === 'string'
 }
 
+function isSavedStatus(value: unknown): value is Status {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as Status).message === 'string' &&
+    typeof (value as Status).isError === 'boolean'
+  )
+}
+
 function nextIdAfter(tracks: readonly Track[]): number {
   const numbers = tracks.map((track) => Number(TRACK_ID_PATTERN.exec(track.id)?.[1] ?? 0))
 
@@ -143,12 +160,14 @@ function restore(saved: PersistedState | null) {
     ...track,
   }))
   const savedNextId = typeof saved?.nextId === 'number' ? saved.nextId : 0
+  const savedSelected = tracks.find((track) => track.id === saved?.selectedId)
 
   return {
     settings: restoreSettings(saved?.settings),
     tracks,
     nextId: Math.max(savedNextId, nextIdAfter(tracks)),
-    selectedId: tracks[0]?.id ?? null,
+    selectedId: (savedSelected ?? tracks[0])?.id ?? null,
+    status: isSavedStatus(saved?.status) ? saved.status : null,
   }
 }
 
@@ -201,6 +220,7 @@ function renderTrackInput(track: Track, usesCover: boolean): RenderTrackInput {
 }
 
 export function createAppStore(api: Api): AppStore {
+  const saved = load()
   const store = createStore<AppState>()((set, get) => {
     const sources = createSources({
       api,
@@ -212,6 +232,10 @@ export function createAppStore(api: Api): AppStore {
       onPendingChange: () =>
         set((state) => ({
           pendingIds: state.tracks.map((track) => track.id).filter(sources.isPending),
+          pendingIdsByOrigin: {
+            source: sources.pendingIds('source'),
+            cover: sources.pendingIds('cover'),
+          },
         })),
       onFailure: (message) => set({ status: { message, isError: true } }),
     })
@@ -241,12 +265,12 @@ export function createAppStore(api: Api): AppStore {
     }
 
     return {
-      ...restore(load()),
+      ...restore(saved),
       styles: Object.keys(STYLE_BAND_COUNTS) as StyleKey[],
       fpsOptions: [...FALLBACK_FPS],
       busy: false,
       pendingIds: [],
-      status: null,
+      pendingIdsByOrigin: { source: [], cover: [] },
 
       setStyle: (style) => updateSettings({ style }),
 
@@ -405,6 +429,28 @@ export function createAppStore(api: Api): AppStore {
           fps: fpsOptions.includes(fps) ? fps : fpsOptions[0],
         })
       },
+
+      resumePending: () => {
+        void acquireResumeLock().then((owns) => {
+          if (!owns) return
+
+          ORIGIN_KEYS.forEach((own) => {
+            const savedIds = saved?.pendingIdsByOrigin?.[own]
+
+            if (!Array.isArray(savedIds)) return
+
+            savedIds
+              .filter((id) => get().tracks.some((track) => track.id === id))
+              .forEach((id) => {
+                void sources.resume(id, own).then((resumed) => {
+                  if (resumed) return
+
+                  set({ status: { message: LOST_MESSAGES[own], isError: true } })
+                })
+              })
+          })
+        })
+      },
     }
   })
 
@@ -412,13 +458,25 @@ export function createAppStore(api: Api): AppStore {
     if (
       state.settings === previous.settings &&
       state.tracks === previous.tracks &&
-      state.nextId === previous.nextId
+      state.nextId === previous.nextId &&
+      state.selectedId === previous.selectedId &&
+      state.pendingIdsByOrigin === previous.pendingIdsByOrigin &&
+      state.status === previous.status
     ) {
       return
     }
 
-    save({ settings: state.settings, tracks: state.tracks, nextId: state.nextId })
+    save({
+      settings: state.settings,
+      tracks: state.tracks,
+      nextId: state.nextId,
+      selectedId: state.selectedId,
+      pendingIdsByOrigin: state.pendingIdsByOrigin,
+      status: state.status,
+    })
   })
+
+  store.getState().resumePending()
 
   return store
 }

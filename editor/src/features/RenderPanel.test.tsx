@@ -23,8 +23,8 @@ function controller(view: RenderView): RenderController {
   }
 }
 
-beforeEach(() => sessionStorage.clear())
-afterEach(() => sessionStorage.clear())
+beforeEach(() => localStorage.clear())
+afterEach(() => localStorage.clear())
 
 describe('RenderPanel', () => {
   it('is hidden when idle', () => {
@@ -102,7 +102,7 @@ describe('App render flow', () => {
 
     await waitFor(() => expect(screen.getByRole('button', { name: '만드는 중…' })).toBeDisabled())
     expect(startRender).toHaveBeenCalledOnce()
-    await waitFor(() => expect(sessionStorage.getItem(RENDER_TASK_STORAGE_KEY)).toBe('t1'))
+    await waitFor(() => expect(localStorage.getItem(RENDER_TASK_STORAGE_KEY)).toBe('t1'))
 
     act(() => report({ task_id: 't1', status: 'interrupted' }))
 
@@ -121,7 +121,7 @@ describe('App render flow', () => {
   })
 
   it('reattaches to the remembered task on mount', async () => {
-    sessionStorage.setItem(RENDER_TASK_STORAGE_KEY, 'old')
+    localStorage.setItem(RENDER_TASK_STORAGE_KEY, 'old')
     const watched = deferred<TaskState>()
     const api = fakeApi({ watchTask: vi.fn(() => watched.promise) })
     const { container } = render(<App api={api} />)

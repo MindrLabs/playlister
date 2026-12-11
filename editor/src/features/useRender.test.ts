@@ -26,8 +26,8 @@ function setup() {
   return { api, hook, started, watched, report: (state: TaskState) => act(() => report(state)) }
 }
 
-beforeEach(() => sessionStorage.clear())
-afterEach(() => sessionStorage.clear())
+beforeEach(() => localStorage.clear())
+afterEach(() => localStorage.clear())
 
 describe('outputFileName', () => {
   it('uses the last path segment and falls back', () => {
@@ -52,12 +52,12 @@ describe('useRender', () => {
 
     await act(async () => started.resolve({ task_id: 't1' }))
 
-    expect(sessionStorage.getItem(RENDER_TASK_STORAGE_KEY)).toBe('t1')
+    expect(localStorage.getItem(RENDER_TASK_STORAGE_KEY)).toBe('t1')
     expect(api.watchTask).toHaveBeenCalledWith('t1', expect.any(Function))
 
     report({ task_id: 't1', status: 'interrupted', interrupt: [{ message: '로그인해 주세요' }] })
 
-    expect(hook.result.current.view).toEqual({ kind: 'waiting', message: '로그인해 주세요' })
+    expect(hook.result.current.view).toEqual({ kind: 'waiting', message: RENDER_MESSAGES.waiting })
 
     await act(async () => hook.result.current.resume())
 
@@ -82,7 +82,7 @@ describe('useRender', () => {
       output: { url: '/media/a.mp4', path: '/out/a.mp4' },
     })
 
-    expect(sessionStorage.getItem(RENDER_TASK_STORAGE_KEY)).toBeNull()
+    expect(localStorage.getItem(RENDER_TASK_STORAGE_KEY)).toBeNull()
   })
 
   it('uses the default waiting message without an interrupt message', async () => {
@@ -110,7 +110,7 @@ describe('useRender', () => {
     })
 
     expect(hook.result.current.view).toEqual({ kind: 'disconnected' })
-    expect(sessionStorage.getItem(RENDER_TASK_STORAGE_KEY)).toBeNull()
+    expect(localStorage.getItem(RENDER_TASK_STORAGE_KEY)).toBeNull()
   })
 
   it('shows the failed message for a failed task', async () => {
@@ -143,7 +143,7 @@ describe('useRender', () => {
   })
 
   it('reattaches to the remembered task and clears it once settled', async () => {
-    sessionStorage.setItem(RENDER_TASK_STORAGE_KEY, 'old')
+    localStorage.setItem(RENDER_TASK_STORAGE_KEY, 'old')
     const { api, hook, watched } = setup()
 
     let finished: Promise<void> = Promise.resolve()
@@ -160,7 +160,7 @@ describe('useRender', () => {
     })
 
     expect(hook.result.current.view).toEqual({ kind: 'cancelled' })
-    expect(sessionStorage.getItem(RENDER_TASK_STORAGE_KEY)).toBeNull()
+    expect(localStorage.getItem(RENDER_TASK_STORAGE_KEY)).toBeNull()
   })
 
   it('does nothing on reattach without a remembered task', async () => {
@@ -173,7 +173,7 @@ describe('useRender', () => {
   })
 
   it('hides quietly when a reattached watch fails before reporting', async () => {
-    sessionStorage.setItem(RENDER_TASK_STORAGE_KEY, 'old')
+    localStorage.setItem(RENDER_TASK_STORAGE_KEY, 'old')
     const { hook, watched } = setup()
 
     let finished: Promise<void> = Promise.resolve()
@@ -186,7 +186,7 @@ describe('useRender', () => {
     })
 
     expect(hook.result.current.view).toEqual({ kind: 'hidden' })
-    expect(sessionStorage.getItem(RENDER_TASK_STORAGE_KEY)).toBeNull()
+    expect(localStorage.getItem(RENDER_TASK_STORAGE_KEY)).toBeNull()
   })
 
   it('cancels through the api and shows the cancelled message when the task settles', async () => {
@@ -263,7 +263,7 @@ describe('useRender', () => {
   })
 
   it('watches a remembered task once when reattach runs twice', async () => {
-    sessionStorage.setItem(RENDER_TASK_STORAGE_KEY, 'old')
+    localStorage.setItem(RENDER_TASK_STORAGE_KEY, 'old')
     const { api, hook } = setup()
 
     act(() => {

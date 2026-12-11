@@ -703,7 +703,7 @@ wheels = [
 
 [[package]]
 name = "playlister"
-version = "1.0.18"
+version = "1.0.19"
 source = { virtual = "." }
 dependencies = [
     { name = "model-compose" },

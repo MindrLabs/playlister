@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState, type DragEvent } from 'react'
 
+import { messages } from '../lib/i18n.ts'
 import { useStore } from '../store/useStore.ts'
 import { TrackRow } from './TrackRow.tsx'
 
@@ -62,7 +63,7 @@ export function TrackList() {
   return (
     <ol
       className="tracks"
-      aria-label="곡. 위에서 아래 순서로 이어 붙어요"
+      aria-label={messages.trackList.label}
       onDragOver={dragOver}
       onDrop={drop}
     >

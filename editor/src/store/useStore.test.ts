@@ -143,13 +143,13 @@ describe('createAppStore', () => {
     expect(persisted().tracks.map((track: { id: string }) => track.id)).toEqual(['t1'])
   })
 
-  it('restores the saved state and selects the first track', () => {
+  it('restores the saved state and the selected track', () => {
     createAppStore(fakeApi()).getState().addLinks('https://a.example https://b.example')
 
     const restored = createAppStore(fakeApi()).getState()
 
     expect(restored.tracks.map((track) => track.id)).toEqual(['t1', 't2'])
-    expect(restored.selectedId).toBe('t1')
+    expect(restored.selectedId).toBe('t2')
     expect(restored.nextId).toBe(3)
   })
 

@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'react'
 
+import { messages } from '../lib/i18n.ts'
+import { readStorage, writeStorage } from '../lib/persistence.ts'
 import { isLink, splitLinks, useStore } from '../store/useStore.ts'
+
+const LINK_DRAFT_STORAGE_KEY = 'playlister/link-draft'
 
 export function AddTrack() {
   const addLinks = useStore((state) => state.addLinks)
@@ -29,7 +33,11 @@ export function AddTrack() {
   }, [addFiles])
 
   function submit(text: string) {
-    if (addLinks(text) && linkInput.current) linkInput.current.value = ''
+    if (!addLinks(text)) return
+
+    if (linkInput.current) linkInput.current.value = ''
+
+    writeStorage('localStorage', LINK_DRAFT_STORAGE_KEY, null)
   }
 
   return (
@@ -52,7 +60,11 @@ export function AddTrack() {
           ref={linkInput}
           type="url"
           placeholder="https://www.youtube.com/watch?v=…"
-          aria-label="곡 링크로 추가"
+          aria-label={messages.addTrack.link}
+          defaultValue={readStorage('localStorage', LINK_DRAFT_STORAGE_KEY) ?? ''}
+          onChange={(event) =>
+            writeStorage('localStorage', LINK_DRAFT_STORAGE_KEY, event.target.value || null)
+          }
           onKeyDown={(event) => {
             if (event.key !== 'Enter') return
 
@@ -69,7 +81,7 @@ export function AddTrack() {
             submit(text)
           }}
         />
-        <label className="upload" title="파일 올리기">
+        <label className="upload" title={messages.addTrack.upload}>
           <svg
             width="16"
             height="16"
@@ -83,7 +95,7 @@ export function AddTrack() {
           >
             <path d="M8 11V3M4.5 6.5 8 3l3.5 3.5M3 13h10" />
           </svg>
-          <span className="visually-hidden">파일 올리기</span>
+          <span className="visually-hidden">{messages.addTrack.upload}</span>
           <input
             className="visually-hidden"
             type="file"

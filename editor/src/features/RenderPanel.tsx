@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react'
 
 import { Button, buttonClasses } from '../components/Button.tsx'
 import { classes } from '../components/classes.ts'
+import { messages } from '../lib/i18n.ts'
 import { RENDER_MESSAGES, outputFileName, type RenderController } from './useRender.ts'
 
 type Tone = 'warning' | 'danger' | 'success' | null
@@ -51,7 +52,7 @@ export function RenderPanel({ render }: { render: RenderController }) {
             <p className="render-message">{RENDER_MESSAGES.running}</p>
             <div className="render-actions">
               <Button variant="outline" onClick={() => void cancel()}>
-                취소
+                {messages.renderActions.cancel}
               </Button>
             </div>
           </>
@@ -66,10 +67,10 @@ export function RenderPanel({ render }: { render: RenderController }) {
             <p className="render-message">{view.message}</p>
             <div className="render-actions">
               <Button variant="primary" onClick={() => void resume()}>
-                계속하기
+                {messages.renderActions.resume}
               </Button>
               <Button variant="outline" onClick={() => void cancel()}>
-                취소
+                {messages.renderActions.cancel}
               </Button>
             </div>
           </>
@@ -88,11 +89,11 @@ export function RenderPanel({ render }: { render: RenderController }) {
                   download={outputFileName(view.output)}
                   onClick={(event) => saveCrossOrigin(event, outputFileName(view.output))}
                 >
-                  MP4 내려받기
+                  {messages.renderActions.download}
                 </a>
               )}
               <Button variant="outline" onClick={close}>
-                닫기
+                {messages.renderActions.close}
               </Button>
             </div>
             {outputUrl && <video className="render-video" controls src={outputUrl} />}
@@ -105,7 +106,7 @@ export function RenderPanel({ render }: { render: RenderController }) {
             <p className="render-message">{RENDER_MESSAGES[view.kind]}</p>
             <div className="render-actions">
               <Button variant="outline" onClick={close}>
-                닫기
+                {messages.renderActions.close}
               </Button>
             </div>
           </>

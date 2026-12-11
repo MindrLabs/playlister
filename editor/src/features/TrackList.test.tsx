@@ -234,6 +234,6 @@ describe('TrackList', () => {
     renderApp()
 
     expect(order()).toEqual(['t1', 't2'])
-    expect(rows()[0]).toHaveClass('is-selected')
+    expect(rows()[1]).toHaveClass('is-selected')
   })
 })
