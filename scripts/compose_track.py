@@ -876,6 +876,8 @@ async def compose(arguments, properties):
                         )
                         encoder_finished = True
                         raise encoder_failure(code, message) from error
+
+                updates.clear()
         finally:
             for lookahead in lookaheads:
                 lookahead.cancel()
