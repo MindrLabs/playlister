@@ -240,6 +240,8 @@ async function main(): Promise<void> {
   await loadCover(byId<HTMLImageElement>('cover-image'), context.properties.cover)
   await document.fonts.ready
 
+  Renderer.clampTrackLabels(context)
+
   const layout = layoutFor(screen, byId('header'), byId('footer'), spacing)
   const sphere: Sphere = {
     x: layout.sphere.x - layout.canvas.x,

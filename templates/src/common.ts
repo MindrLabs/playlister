@@ -8,7 +8,7 @@ import {
   type RatioKey,
 } from './shared/constants.ts'
 import { PREVIEW_MESSAGES } from './shared/preview-protocol.ts'
-import { clamp, formatTime, hash, normalizedBands, smoothstep } from './helpers.ts'
+import { clamp, clampLines, formatTime, hash, normalizedBands, smoothstep } from './helpers.ts'
 
 export type ColorRoles = Record<ColorRole, string>
 export type ColorOverrides = Partial<Record<string, string | null>>
@@ -446,6 +446,17 @@ function writeTrackLabels(context: RenderContext): void {
   writeText('elapsed-time', formatTime(0))
 }
 
+function clampTrackLabels(context: RenderContext): void {
+  const labels = [
+    { element: document.getElementById('title'), text: context.title },
+    { element: document.getElementById('artist'), text: context.artist },
+  ].filter((label): label is { element: HTMLElement; text: string } => label.element !== null)
+
+  for (const { element } of labels) element.style.width = getComputedStyle(element).width
+
+  for (const { element, text } of labels) clampLines(element, text)
+}
+
 function centerBodyInViewport(): void {
   for (const element of [document.documentElement, document.body]) {
     element.style.width = '100%'
@@ -549,5 +560,6 @@ export const Renderer = {
   applyColors,
   superSample,
   writeTrackLabels,
+  clampTrackLabels,
   start,
 }

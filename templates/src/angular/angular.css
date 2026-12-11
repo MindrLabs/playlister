@@ -55,6 +55,7 @@
   font: var(--text-headline);
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
+  --line-limit: 2;
 }
 
 #artist,
@@ -69,6 +70,7 @@
   left: var(--space-4);
   overflow-wrap: anywhere;
   text-transform: uppercase;
+  --line-limit: 1;
 }
 
 #total {

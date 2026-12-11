@@ -85,6 +85,7 @@
   font: var(--text-title);
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
+  --line-limit: 1;
 }
 
 #artist {
@@ -94,6 +95,7 @@
   letter-spacing: 0.01em;
   color: var(--ink-muted);
   overflow-wrap: anywhere;
+  --line-limit: 2;
 }
 
 #meter {

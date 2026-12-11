@@ -57,7 +57,7 @@
 #screen:not([data-ratio='16:9']) #header {
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-4);
+  gap: var(--space-6);
 }
 
 #info {
@@ -68,10 +68,17 @@
   max-width: 100%;
 }
 
+#screen:not([data-ratio='16:9']) #info {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
 #title,
 #artist {
   min-width: 0;
   overflow-wrap: anywhere;
+  --line-limit: 1;
 }
 
 #title {

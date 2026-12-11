@@ -288,6 +288,8 @@ async function main(): Promise<void> {
 
   await document.fonts.ready
 
+  Renderer.clampTrackLabels(context)
+
   const layout = placeCanvas(canvas, screen, screenElement)
   const canvasView = Renderer.superSample(canvas, screen.scale)
   const currentTheme = readOnStyleChange(screenElement, () =>

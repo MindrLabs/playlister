@@ -3,6 +3,7 @@ import { Renderer } from '../common.ts'
 import {
   byId,
   clamp,
+  clampLines,
   context2d,
   formatTime,
   readLength,
@@ -140,7 +141,7 @@ function layoutDial(
   const fittedScale = Math.min(1, horizontalScale)
   const besideLabels =
     leftClearance(fittedScale) >= MINIMUM_ARTIST_WIDTH && rightClearance(fittedScale) >= 0
-  const centerY = besideLabels ? height - space : height - 2 * space - labelHeight - note.reach
+  const centerY = besideLabels ? height - space : height - 4 * space - labelHeight - note.reach
   const scale = Math.min(fittedScale, (centerY - note.reach - space - titleBottom) / NEEDLE_RADIUS)
 
   return {
@@ -340,6 +341,8 @@ async function main(): Promise<void> {
   await document.fonts.load(tokens.headlineFont, context.title)
   await document.fonts.ready
 
+  Renderer.clampTrackLabels(context)
+
   const panelWidth = panelElement.clientWidth
   const panelHeight = panelElement.clientHeight
   const labelHeight = totalElement.offsetHeight
@@ -360,6 +363,7 @@ async function main(): Promise<void> {
   const bounds = canvasBounds(dial, note, panelHeight, tokens)
 
   artistElement.style.maxWidth = `${Math.max(0, dial.artistWidth)}px`
+  clampLines(artistElement, context.artist)
   drawFace(panelWidth, panelHeight, dial)
 
   canvas.style.left = `${bounds.left}px`

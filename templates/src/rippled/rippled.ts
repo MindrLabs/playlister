@@ -229,6 +229,8 @@ async function main(): Promise<void> {
 
   await document.fonts.ready
 
+  Renderer.clampTrackLabels(context)
+
   const style = getComputedStyle(screenElement)
   const layout = tileLayout(
     screen.width,

@@ -39,6 +39,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: var(--space-10);
 }
 
 #title {
@@ -46,6 +47,16 @@
   font: var(--text-display);
   letter-spacing: -0.03em;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
+  --line-limit: 3;
+}
+
+#screen[data-ratio='3:4'] #title {
+  --line-limit: 2;
+}
+
+#screen[data-ratio='1:1'] #title {
+  --line-limit: 1;
 }
 
 #meta {
@@ -57,6 +68,7 @@
 #artist {
   font: var(--text-lead);
   overflow-wrap: anywhere;
+  --line-limit: 2;
 }
 
 #progress {

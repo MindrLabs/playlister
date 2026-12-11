@@ -104,6 +104,8 @@ async function main(): Promise<void> {
   await loadCover(byId<HTMLImageElement>('cover-image'), context.properties.cover)
   await document.fonts.ready
 
+  Renderer.clampTrackLabels(context)
+
   const progress = byId('progress')
   const grid = gridFor(
     byId('layout'),

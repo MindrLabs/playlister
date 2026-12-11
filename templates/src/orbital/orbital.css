@@ -58,6 +58,7 @@
   letter-spacing: -0.03em;
   text-transform: uppercase;
   overflow-wrap: anywhere;
+  --line-limit: 1;
 }
 
 #artist {
@@ -73,6 +74,7 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   overflow-wrap: anywhere;
+  --line-limit: 1;
 }
 
 #screen[data-ratio='3:4'] #header,

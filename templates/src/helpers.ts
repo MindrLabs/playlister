@@ -3,6 +3,10 @@ import { clamp } from './shared/math.ts'
 
 export { clamp }
 
+export const ELLIPSIS = '…'
+
+const LINE_SLACK = 0.25
+
 export function byId<T extends Element = HTMLElement>(id: string): T {
   const element: Element | null = document.getElementById(id)
 
@@ -25,6 +29,48 @@ export function readToken(style: CSSStyleDeclaration, name: string): string {
 
 export function readLength(style: CSSStyleDeclaration, name: string): number {
   return parseFloat(style.getPropertyValue(name)) || 0
+}
+
+export function readLineHeight(style: CSSStyleDeclaration): number {
+  const lineHeight = parseFloat(style.lineHeight)
+
+  return Number.isFinite(lineHeight) ? lineHeight : parseFloat(style.fontSize)
+}
+
+export function truncateToFit(text: string, fits: (candidate: string) => boolean): string {
+  if (fits(text)) return text
+
+  const graphemes = [
+    ...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text),
+  ].map(({ segment }) => segment)
+
+  while (graphemes.length > 1) {
+    graphemes.pop()
+
+    const candidate = `${graphemes.join('').trimEnd()}${ELLIPSIS}`
+
+    if (fits(candidate)) return candidate
+  }
+
+  return ELLIPSIS
+}
+
+export function clampLines(element: HTMLElement, text: string): void {
+  const style = getComputedStyle(element)
+  const lineLimit = parseInt(style.getPropertyValue('--line-limit'))
+
+  element.textContent = text
+
+  if (!Number.isFinite(lineLimit)) return
+
+  const maximumHeight = readLineHeight(style) * (lineLimit + LINE_SLACK)
+  const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
+
+  element.textContent = truncateToFit(text, (candidate) => {
+    element.textContent = candidate
+
+    return element.clientHeight - padding < maximumHeight
+  })
 }
 
 export function readColors<Token extends string>(

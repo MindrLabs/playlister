@@ -147,6 +147,8 @@ async function main(): Promise<void> {
 
   await document.fonts.ready
 
+  Renderer.clampTrackLabels(context)
+
   canvas.width = canvas.clientWidth
   canvas.height = canvas.clientHeight
 

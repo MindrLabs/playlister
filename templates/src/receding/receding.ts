@@ -3,10 +3,13 @@ import { Renderer, type Screen } from '../common.ts'
 import {
   byId,
   context2d,
+  ELLIPSIS,
   formatTime,
   readColors,
   readLength,
+  readLineHeight,
   readOnStyleChange,
+  truncateToFit,
 } from '../helpers.ts'
 
 const BAND_COUNT = STYLE_BAND_COUNTS.receding
@@ -131,12 +134,10 @@ function readTypeface(probe: HTMLElement, token: string, tracking: number): Type
   probe.style.font = `var(--${token})`
 
   const style = getComputedStyle(probe)
-  const size = parseFloat(style.fontSize)
-  const lineHeight = parseFloat(style.lineHeight)
   const face = {
     weight: style.fontWeight,
-    size,
-    lineHeight: Number.isFinite(lineHeight) ? lineHeight : size,
+    size: parseFloat(style.fontSize),
+    lineHeight: readLineHeight(style),
     family: style.fontFamily,
     tracking,
   }
@@ -358,6 +359,24 @@ function drawLabel(
   )
 }
 
+function fittedLabelText(
+  canvasContext: CanvasRenderingContext2D,
+  text: string,
+  face: Typeface,
+  left: number,
+  screen: Screen,
+  spacing: Spacing,
+): string {
+  applyFace(canvasContext, face)
+
+  const maximumWidth = screen.width - left - spacing.space12 - (spacing.space2 + spacing.hair) * 2
+
+  return truncateToFit(
+    text,
+    (candidate) => canvasContext.measureText(candidate).width <= maximumWidth,
+  )
+}
+
 async function main(): Promise<void> {
   const context = await Renderer.createHostedContext({ bandCount: BAND_COUNT })
 
@@ -374,7 +393,7 @@ async function main(): Promise<void> {
   const wordmarkFace = readTypeface(probe, 'text-wordmark', WORDMARK_TRACKING)
   const titleFace = readTypeface(probe, 'text-title', TITLE_TRACKING)
   const uiFace = readTypeface(probe, 'text-ui', UI_TRACKING)
-  const sample = `${title}${artist}${title.toUpperCase()}${artist.toUpperCase()}${DIGITS}:`
+  const sample = `${title}${artist}${title.toUpperCase()}${artist.toUpperCase()}${DIGITS}:${ELLIPSIS}`
 
   await Promise.all(
     [wordmarkFace, titleFace, uiFace].map((face) => document.fonts.load(fontOf(face), sample)),
@@ -394,7 +413,7 @@ async function main(): Promise<void> {
   const artistLeft = spacing.space12 + spacing.space8
   const fixedLabels: Label[] = [
     {
-      text: title,
+      text: fittedLabelText(canvasContext, title, titleFace, titleLeft, screen, spacing),
       face: titleFace,
       tabular: false,
       highlighted: true,
@@ -402,7 +421,7 @@ async function main(): Promise<void> {
       vertical: { fromEnd: false, offset: spacing.space12 },
     },
     {
-      text: artist,
+      text: fittedLabelText(canvasContext, artist, uiFace, artistLeft, screen, spacing),
       face: uiFace,
       tabular: false,
       highlighted: false,
