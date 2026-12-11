@@ -13,6 +13,7 @@ from pathlib import Path
 from time import perf_counter, sleep
 
 import compose_track
+import ffmpeg_errors
 import numpy
 import psutil
 import yaml
@@ -320,7 +321,7 @@ def encode_truth(truth, folder, quality, fps):
     code, message = compose_track.finish_encoder(encoder)
 
     if code != 0:
-        raise compose_track.encoder_failure(code, message)
+        raise ffmpeg_errors.ffmpeg_failure(code, message)
 
     return decode_frames(path, list(range(len(truth))), width, height)
 
@@ -396,7 +397,8 @@ def build_configuration(store_folder, env):
                         "store-audio",
                         "${jobs.fanout-audio.output.for-encode}",
                         "fanout-audio",
-                    )
+                    ),
+                    reuse("delete-audio", ["store-audio"]),
                 ],
                 "output": {
                     "audio": "${jobs.store-audio.output.path}",

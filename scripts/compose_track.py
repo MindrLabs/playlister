@@ -14,6 +14,7 @@ from time import perf_counter
 from time import time as epoch_seconds
 
 import numpy
+from ffmpeg_errors import ffmpeg_failure
 from PIL import Image
 from playwright.async_api import async_playwright
 
@@ -38,6 +39,7 @@ EDGE_REACH = 3
 CANVAS_PAD = 4
 PLACEMENT_KEYS = ("x", "y", "width", "height", "pad")
 PATCH_LOOKAHEAD = 64
+STALE_OUTPUT_PATTERNS = ("*.mp4", "*.wav")
 
 READ_LAYOUT_SCRIPT = """
 () => {
@@ -579,11 +581,6 @@ def finish_encoder(encoder, timeout=30):
     return encoder.returncode, message.decode("utf-8", errors="replace")
 
 
-def encoder_failure(code, message):
-    tail = "\n".join(message.strip().splitlines()[-10:])
-    return RuntimeError(f"ffmpeg exited with code {code}: {tail}")
-
-
 async def open_page(browser, arguments, properties):
     context = await browser.new_context(
         viewport={"width": arguments.width, "height": arguments.height}
@@ -875,7 +872,7 @@ async def compose(arguments, properties):
                             finish_encoder, encoder
                         )
                         encoder_finished = True
-                        raise encoder_failure(code, message) from error
+                        raise ffmpeg_failure(code, message) from error
 
                 updates.clear()
         finally:
@@ -892,7 +889,7 @@ async def compose(arguments, properties):
             receiver.server_close()
 
         if code != 0:
-            raise encoder_failure(code, message)
+            raise ffmpeg_failure(code, message)
 
         print(
             f"progress patches: {len(set(keys))}, "
@@ -904,11 +901,12 @@ async def compose(arguments, properties):
         )
 
 
-def sweep_stale_clips(folder, max_age, now):
-    for path in folder.glob("*.mp4"):
-        with contextlib.suppress(OSError):
-            if now - path.stat().st_mtime > max_age:
-                path.unlink()
+def sweep_stale_outputs(folder, max_age, now):
+    for pattern in STALE_OUTPUT_PATTERNS:
+        for path in folder.glob(pattern):
+            with contextlib.suppress(OSError):
+                if now - path.stat().st_mtime > max_age:
+                    path.unlink()
 
 
 def main():
@@ -918,7 +916,7 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
 
     if arguments.stale_after is not None:
-        sweep_stale_clips(
+        sweep_stale_outputs(
             output.parent, arguments.stale_after, epoch_seconds()
         )
 

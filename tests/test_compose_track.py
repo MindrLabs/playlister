@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import compose_track
+import ffmpeg_errors
 import numpy
 import pytest
 import validate_compose
@@ -338,7 +339,7 @@ def test_main_removes_partial_output_on_failure(tmp_path, monkeypatch):
     assert not output.exists()
 
 
-def test_sweep_stale_clips_removes_only_old_mp4(tmp_path):
+def test_sweep_stale_outputs_removes_only_old_outputs(tmp_path):
     now = 1_000_000.0
     old_clip = tmp_path / "old.mp4"
     fresh_clip = tmp_path / "fresh.mp4"
@@ -352,14 +353,14 @@ def test_sweep_stale_clips_removes_only_old_mp4(tmp_path):
         path.write_bytes(b"")
         os.utime(path, (now - age, now - age))
 
-    compose_track.sweep_stale_clips(tmp_path, 86_400, now)
+    compose_track.sweep_stale_outputs(tmp_path, 86_400, now)
 
     assert not old_clip.exists()
     assert fresh_clip.exists()
     assert old_other.exists()
 
 
-def test_main_sweeps_stale_clips_only_when_asked(tmp_path, monkeypatch):
+def test_main_sweeps_stale_outputs_only_when_asked(tmp_path, monkeypatch):
     async def fake_compose(arguments, properties):
         Path(arguments.output).write_bytes(b"")
 
@@ -470,9 +471,9 @@ def test_compose_rejects_a_clip_without_frames():
         asyncio.run(compose_track.compose(arguments, {}))
 
 
-def test_encoder_failure_keeps_the_last_ten_lines_of_ffmpeg_stderr():
+def test_ffmpeg_failure_keeps_the_last_ten_lines_of_ffmpeg_stderr():
     message = "\n".join(f"line {number}" for number in range(30))
-    error = compose_track.encoder_failure(1, message)
+    error = ffmpeg_errors.ffmpeg_failure(1, message)
 
     assert "code 1" in str(error)
     assert "line 29" in str(error)

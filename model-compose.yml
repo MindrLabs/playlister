@@ -113,13 +113,13 @@ workflows:
       - id: normalize-audio
         component: loudness-normalizer
         input:
-          audio: ${input.audio_path as audio;path}
+          audio: ${input.audio_path}
         output: ${output}
 
       - id: encode-audio
         component: audio-encoder
         input:
-          audio: ${jobs.normalize-audio.output}
+          audio: ${jobs.normalize-audio.output as audio;path}
         output: ${output}
         depends_on: [ normalize-audio ]
 
@@ -188,9 +188,16 @@ workflows:
         depends_on: [ compose-frames ]
 
       - id: delete-clip
-        component: clip-store
+        component: compose-store
         input:
           path: ${jobs.compose-frames.output}
+        on_error: ignore
+        depends_on: [ encode ]
+
+      - id: delete-audio
+        component: compose-store
+        input:
+          path: ${jobs.normalize-audio.output}
         on_error: ignore
         depends_on: [ encode ]
 
@@ -576,14 +583,23 @@ components:
       return_raw: false
 
   - id: loudness-normalizer
-    type: audio-processor
-    driver: native
+    type: shell
     action:
-      method: normalize
-      mode: lufs
-      audio: ${input.audio}
-      level: -14.0
-      true_peak_ceiling: -1.0
+      command:
+        - ${env.PYTHON | python}
+        - -B
+        - scripts/normalize_loudness.py
+        - --input
+        - ${input.audio}
+        - --output
+        - output/compose/${context.run_id}.wav
+        - --level
+        - "-14.0"
+        - --true-peak
+        - "-1.0"
+      env:
+        PYTHONUTF8: "1"
+      output: ${result.stdout}
 
   - id: audio-encoder
     type: audio-converter
@@ -631,7 +647,7 @@ components:
       path: ${input.path}
       source: ${input.source}
 
-  - id: clip-store
+  - id: compose-store
     type: file-store
     driver: local
     base_path: ./output/compose
