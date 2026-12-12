@@ -4,6 +4,8 @@
 
 트랙 목록을 하나의 연속된 비디오로 렌더하는 model-compose 워크플로와 브라우저 에디터입니다. 트랙마다 yt-dlp가 지원하는 사이트의 링크를 넣거나 오디오 파일이나 비디오 파일을 올리면 됩니다.
 
+![Playlister 데모](docs/demo.gif)
+
 ## 의존성
 
 | 의존성 | 버전 |
@@ -83,6 +85,25 @@ curl -X POST http://localhost:8080/api/workflows/runs \
 | `BROWSER_PERSISTENT_DIR` | 로그인 상태를 남겨 둘 브라우저 프로필의 절대 경로입니다. 비우면 서비스가 꺼질 때 로그인도 함께 사라집니다. | ✗ |
 | `PORT` | HTTP API와 에디터 포트입니다. | `8080` |
 | `WEB_PORT` | 핫 리로드되는 에디터 개발 서버 포트입니다. | `5173` |
+
+## 파이프라인
+
+```text
+resolve-sources(yt-dlp)
+  ↓
+트랙마다 render-track
+  ├→ normalize-audio(loudnorm)
+  │    ↓
+  │  extract-spectrum
+  │    ↓
+  │  compose-frames(헤드리스 Chromium에서 커버를 넣은 스타일 템플릿 재생)
+  │    ↓
+  │  encode → 클립
+  ↓
+merge(ffmpeg concat)
+  ↓
+MP4
+```
 
 ## 참고 사항
 

@@ -4,6 +4,8 @@
 
 A model-compose workflow and browser editor that render a list of tracks into one continuous video. Each track is a link to any site yt-dlp supports, or an audio or video file you upload.
 
+![Playlister demo](docs/demo.gif)
+
 ## Dependencies
 
 | Dependency | Version |
@@ -83,6 +85,25 @@ curl -X POST http://localhost:8080/api/workflows/runs \
 | `BROWSER_PERSISTENT_DIR` | Absolute path of a browser profile that keeps you signed in. When empty, the sign-in is lost when the service stops. | ✗ |
 | `PORT` | The port the HTTP API and the editor are served on. | `8080` |
 | `WEB_PORT` | The port of the hot-reloading editor dev server. | `5173` |
+
+## Pipeline
+
+```text
+resolve-sources (yt-dlp)
+  ↓
+render-track for each track
+  ├→ normalize-audio (loudnorm)
+  │    ↓
+  │  extract-spectrum
+  │    ↓
+  │  compose-frames (style template with the cover in headless Chromium)
+  │    ↓
+  │  encode → clip
+  ↓
+merge (ffmpeg concat)
+  ↓
+MP4
+```
 
 ## Notes
 

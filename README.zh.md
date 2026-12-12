@@ -4,6 +4,8 @@
 
 把一串曲目渲染成一段连续视频的 model-compose 工作流和浏览器编辑器。每首曲目可以是 yt-dlp 支持的任意网站的链接，也可以是你上传的音频或视频文件。
 
+![Playlister 演示](docs/demo.gif)
+
 ## 依赖
 
 | 依赖 | 版本 |
@@ -83,6 +85,25 @@ curl -X POST http://localhost:8080/api/workflows/runs \
 | `BROWSER_PERSISTENT_DIR` | 保存登录状态的浏览器配置目录的绝对路径。留空时服务停止后登录状态也会丢失。 | ✗ |
 | `PORT` | HTTP API 和编辑器使用的端口。 | `8080` |
 | `WEB_PORT` | 热重载的编辑器开发服务器使用的端口。 | `5173` |
+
+## 流程
+
+```text
+resolve-sources（yt-dlp）
+  ↓
+每首曲目跑 render-track
+  ├→ normalize-audio（loudnorm）
+  │    ↓
+  │  extract-spectrum
+  │    ↓
+  │  compose-frames（在无头 Chromium 中播放带封面的风格模板）
+  │    ↓
+  │  encode → 片段
+  ↓
+merge（ffmpeg concat）
+  ↓
+MP4
+```
 
 ## 注意事项
 
